@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 public class _BIAS_ITEM : _BIAS_COMMON
@@ -68,7 +69,7 @@ public class Making_Item
         // 장비 아이템이 아니라면 다음 과정을 안한다.
         if( csv.item_type != _ITEM_TYPE.Equip ) return item;
 
-        item.ID = MakingMain.Make_UID( typeof( ItemBase ) );
+        item.UID = MakingMain.Make_UID( typeof( ItemBase ) );
 
 
 
@@ -144,7 +145,6 @@ public class ChrValue_ScoreFix
     // 보정 점수는 + , - 해서 최종이 된다.
     public Dictionary<CHAR_STAT,int> dic_grade = new();
 
-
     // 0 : 아이템  , 1 : 캐릭터
     public void SetObjType( int obj )
     {
@@ -180,5 +180,29 @@ public class ChrValue_ScoreFix
     public void RemoveFix_ChrValue( CharPrcValue charPrcValue  )
     {
         charPrcValue.REMOVE_VAL_INF_RefClass( this );
+    }
+
+    public void Save( BinaryWriter bw )
+    {
+        bw.Write( making_obj );
+        bw.Write( dic_grade.Count );
+        foreach( var s in dic_grade )
+        {
+            // CHAR_STAT : 바이트 저장
+            bw.Write( (byte) s.Key );
+            bw.Write( s.Value );
+        }
+    }
+
+    public void Load( BinaryReader br )
+    {
+        making_obj = br.ReadInt32();
+        int c = br.ReadInt32();
+        for( int i = 0 ; i < c ; i++ )
+        {
+            byte bt = br.ReadByte();
+            int val = br.ReadInt32();
+            dic_grade[(CHAR_STAT)bt] = val;
+        }
     }
 }

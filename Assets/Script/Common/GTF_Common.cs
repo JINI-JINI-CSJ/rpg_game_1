@@ -138,16 +138,32 @@ public class COMMON_MAKE_ACT_DATA
         return BATTLE_ACTION_TARGET.None;
     }
 
-
-
-    public void Write( BinaryWriter bw )
+    public void Save( BinaryWriter bw )
     {
-        
+        bw.Write( RANDOM_CNT_TYPE );
+        bw.Write( CSV_ID );
+        bw.Write( DEF_ATK_TYPE );
+
+        bw.Write( SCORE_POW_RATIO );
+        bw.Write( SCORE_ADD_SKILL );
+        bw.Write( SCORE_MP );
+
+        bw.Write( CSV_ID_SKILL_EFF.Count );
+        foreach( var s in CSV_ID_SKILL_EFF ) bw.Write( s );
     }
 
-    public void Read( BinaryReader br )
+    public void Load( BinaryReader br )
     {
-        
+        RANDOM_CNT_TYPE = br.ReadInt32();
+        CSV_ID = br.ReadInt32();
+        DEF_ATK_TYPE = br.ReadInt32();
+
+        SCORE_POW_RATIO = br.ReadInt32();
+        SCORE_ADD_SKILL = br.ReadInt32();
+        SCORE_MP = br.ReadInt32();
+
+        int c = br.ReadInt32();
+        for( int i = 0 ; i < c ; i++ ) CSV_ID_SKILL_EFF.Add( br.ReadInt32() );
     }
 
 }

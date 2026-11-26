@@ -10,13 +10,10 @@ public interface SJ_InterfaceSerialization
 {
     // 인스턴스 아이디는 각자 멤버 변수
     // .. uint id
-
-    //public string   GetSRClassName();
-
     public uint     GetUID();
 
-    public void     To_Serialization( BinaryWriter bw , int version );
-    public void     From_Serialization( BinaryReader br , int version );
+    public void     To_Serialization_UID( BinaryWriter bw , int version );
+    public void     From_Serialization_UID( BinaryReader br , int version );
     public void     From_Serialization_After(int version);
 
 
@@ -28,22 +25,15 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
 {
     static public SJ_ID_INT_Mng G;
 
-    // public struct _NAME_ID
-    // {
-    //     public string   name;
-    //     public uint     id;
-    // }
-
     [System.NonSerialized]
     public Dictionary<System.Type,uint>  dic_UID = new Dictionary<System.Type, uint>();
-    //public List<_NAME_ID>           SZ_lt_dic_UID = new List<_NAME_ID>(); // 시리얼
 
     [System.NonSerialized]
     public Dictionary<System.Type,Dictionary<uint,SJ_InterfaceSerialization>> dic_inst = new Dictionary<System.Type,Dictionary<uint,SJ_InterfaceSerialization>>();
 
-    //// 그냥 SJ_InterfaceSerialization 에서 클래스 이름까지 저장 
-    //public List<SJ_InterfaceSerialization> SZ_lt_inst = new List<SJ_InterfaceSerialization>();
-
+    // 단순 객체 아이디 저장용
+    [System.NonSerialized]
+    public Dictionary<System.Type,Dictionary<uint,object>> dic_inst_obj = new Dictionary<System.Type,Dictionary<uint,object>>(); 
 
     //// 직렬화 저장용
     public string   GetSRClassName(){return "";}
@@ -55,10 +45,8 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
         G = new SJ_ID_INT_Mng();
     }
 
-
-
-
-     public void To_Serialization(BinaryWriter bw , int version )
+    // UID 만 저장 불러오기
+     public void To_Serialization_UID(BinaryWriter bw , int version )
     {
         bw.Write( dic_UID.Count );
         // 아이디 저장
@@ -67,11 +55,9 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
             bw.Write( kv.Key.ToString() );
             bw.Write( kv.Value );
         }
-
     }
 
-
-    public void From_Serialization(BinaryReader br , int version )
+    public void From_Serialization_UID(BinaryReader br , int version )
     {
         dic_UID.Clear();
 
@@ -119,6 +105,44 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
         return val;
     }
 
+    public void AddInstObj( object obj , uint id )
+    {
+        Dictionary<uint,object> dic = null;
+        if( dic_inst_obj.TryGetValue( obj.GetType() , out dic  ) == false)
+        {
+            dic = new Dictionary<uint,object>();
+            dic_inst_obj[obj.GetType() ] = dic;
+        }
+        dic[id] = obj;
+    }
+
+    public void RemoveInstObj( object obj , uint id )
+    {
+        Dictionary<uint,object> dic = null;
+        if( dic_inst_obj.TryGetValue( obj.GetType() , out dic  ) )
+        {
+            dic.Remove( id );
+        }
+    }
+
+    public Dictionary<uint,object> GetInstObjDic( System.Type type )
+    {
+        Dictionary<uint,object> dic = null;
+        dic_inst_obj.TryGetValue( type , out dic  );
+        return dic;
+    }
+
+    public object FindInstObj( System.Type type , uint uid )
+    {
+        Dictionary<uint,object> dic = GetInstObjDic( type );
+        if( dic == null ) return null;
+
+        object obj = null;
+        dic.TryGetValue( uid , out obj );
+        return obj;
+    }
+
+
     public void AddInst( SJ_InterfaceSerialization obj )
     {
         Dictionary<uint,SJ_InterfaceSerialization> d_id_inst = null;
@@ -165,7 +189,7 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
         foreach ( T t in lt )
         {
             SJ_InterfaceSerialization sji = t as SJ_InterfaceSerialization;
-            sji.To_Serialization( bw , version );
+            sji.To_Serialization_UID( bw , version );
         }
     }
 
@@ -176,7 +200,7 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
         for( int i = 0; i < c; i++ )
         {
             SJ_InterfaceSerialization inst = SJ_CSharpUtil.NewClass_Type( type ) as SJ_InterfaceSerialization;       
-            inst.From_Serialization( br , version );
+            inst.From_Serialization_UID( br , version );
             list.Add( inst );
 
             if( reg )
@@ -215,6 +239,38 @@ public class SJ_ID_INT_Mng : SJ_InterfaceSerialization
             lt.Add( br.ReadUInt32() );
         }
         return lt;
+    }
+
+
+    // 상속 없이 Reflection 으로 목록 저장 불러오기
+    // 이름은 "UID" 기본 , uint 고정
+    static public bool SaveListRef<T>( BinaryWriter bw , List<T> objs , string arg_name = "UID" )
+    {
+        bw.Write( objs.Count );
+        foreach( var s in objs )
+        {
+            var field = s.GetType().GetField("UID");
+            if (field == null || field.FieldType != typeof(uint))
+            {
+                return false;
+            }
+            bw.Write( (uint)field.GetValue(s) );
+        }
+        return true;
+    }
+
+    // 
+    static public bool LoadListRef<T>( BinaryReader br , List<T> values )
+    {
+        int c = br.ReadInt32();
+        for( int i = 0 ; i < c ; i++ )
+        {
+            uint uid = br.ReadUInt32();
+            object obj = G.FindInstObj( typeof(T) , uid );
+            if( obj == null ) return false;
+            values.Add((T)obj);
+        }
+        return true;
     }
 
 }

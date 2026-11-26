@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 
+// 메이킹 순서 : 가장 먼저
 
 // 제한 갯수등을 고정하자.(도시 갯수 ,유니크 갯수 등등)
 
@@ -11,26 +13,22 @@ public class Make_Global : MakeBase
 
     public int total_city; // 
 
+    // 도시 특수 태그
+    //public StockMakeInf stock_CitySpcTag = new();    
+
     // 티어 별로 총 도시 계산 , 5단계
     public List<int> total_city_tier = new();
 
     // 미리 계산 정규화
     public List<float> normalize_total_city_ratio = new();
-
-    // 도시 특수 태그
-    public StockMakeInf stock_CitySpcTag = new();
-
-
     // 던전 타입별 개수
     public List<int> total_dungeon_type = new();
-
     // 정규화
     public List<float> normalize_total_dungeon_type = new();
 
     //===========================================
     // 유니크 캐릭터 , 총 갯수 등급별 갯수
     public int uniqueStep_GradeChr;
-
 
     //===========================================
     // 유니크 아이템 , 총 갯수 등급별 갯수
@@ -44,15 +42,8 @@ public class Make_Global : MakeBase
 
     override public void OnMake()
     {
-        stock_CitySpcTag.AddRange( GTF_CSV.csv_TagDefinePage.GetTagPart_Str( "TAG_TRIBE" ) );
-
-        // 도시 갯수
-        // 수도 + 대중소 
-        // total_city_Nation = GTF_CSV.csv_Config.Random_WorldNation( GTF_Random.rd_make_common );
-        // total_city_Major = GTF_CSV.csv_Config.Random_WorldCityMajor( GTF_Random.rd_make_common );
-        // total_city_Minor = GTF_CSV.csv_Config.Random_WorldCityMinor( GTF_Random.rd_make_common );
-        // total_city_Village = GTF_CSV.csv_Config.Random_WorldCityVillage( GTF_Random.rd_make_common );
-        //total_city = total_city_Nation + total_city_Major + total_city_Minor + total_city_Village;
+        // 도시 특수 태그
+        //stock_CitySpcTag.AddRange( GTF_CSV.csv_TagDefinePage.GetTagPart_Str( "TAG_TRIBE" ) );
 
         // 총 도시 개수 , 유저 세팅 
         total_city = GTF_CSV.csv_Config.TotalCity( GTF_MakeSetting.world_size );
@@ -85,8 +76,6 @@ public class Make_Global : MakeBase
             total_dungeon_type.Add(total_dungeon_type_cur);
         }
 
-
-
         // 유니크 객체들
         // 다음 항목으로 나눈다.
 
@@ -113,5 +102,19 @@ public class Make_Global : MakeBase
     public float BiasCityNormalSpc()
     {
         return GTF_CSV.csv_Config.Random_WorldCitySpcPer( GTF_Random.rd_make_common );
+    }
+
+    public override void OnSave(BinaryWriter bw)
+    {
+        bw.Write( total_city );
+
+        SJ_CSharpUtil.BinaryWriter_List( bw , total_city_tier );
+        SJ_CSharpUtil.BinaryWriter_List( bw , normalize_total_city_ratio );
+        SJ_CSharpUtil.BinaryWriter_List( bw , total_dungeon_type );
+        SJ_CSharpUtil.BinaryWriter_List( bw , normalize_total_dungeon_type );
+
+        bw.Write( uniqueStep_GradeChr );
+        bw.Write( uniqueStep_GradeItem );
+
     }
 }

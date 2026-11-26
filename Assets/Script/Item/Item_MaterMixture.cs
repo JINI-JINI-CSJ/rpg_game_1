@@ -4,7 +4,6 @@ using UnityEngine;
 /// 레시피로 만들어진 아이템
 /// csv 가 없다 , 레시피 아이디가 있다.
 /// </summary>
-/// 
 
 public enum RecipeITEMEff_TYPE
 {

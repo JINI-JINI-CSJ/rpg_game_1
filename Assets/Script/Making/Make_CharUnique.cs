@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+// 메이킹 순서 : 유니크 아이템 다음, 3
+
 /// <summary>
 /// 유니크 캐릭터
 /// 인게임에서 만들수도 있다.

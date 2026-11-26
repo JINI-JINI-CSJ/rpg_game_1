@@ -3,49 +3,36 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// public enum ITEM_CLASS_TYPE
-// {
-//     None = 0 ,
-//     ItemBase , 
-//     Item_MatterMixture , 
-// }
-
+/// <summary>
+/// 주인공이 장비 아이템 획득하면 UID 생성 저장
+/// </summary>
 public class ItemBase
 {
-    // 기본 데이터
-    public uint ID;
-    public CSV_Item csv;
+    //=======================
+    // 기본 데이터 , 공통
+    public CSV_Item csv;    
 
-    //==== 
-    // 메이킹
-
-    // 메이킹 추가 점수 
-    public int make_good_charVal;
-    public int make_bad_charVal;
-    public int make_good_effSkill;
-    public int make_bad_effSkill;
+    //=======================
+    // 장비 아이템 아닐때만.
+    public int cur_count = 1;
 
 
+    //=======================
+    // 장비 아이템
+    public uint UID;
+    // 레벨
+    public int LEVEL;    
     // 추가 수치 
     public ChrValue_ScoreFix chrValue_ScoreFix = new();
     // 추가 효과 스킬
     public SkillBaseGroup skillBaseGroup = new();
-    //====
 
+
+    //=======================
     // 인게임
     public CharPrcValue charPrcValue = new();
-
-    // 레벨
-    public int LEVEL;
-    // 
-    public int cur_count = 1;
-
     // 장비 캐릭터 , 장비 아이템일때만
     public CharBase cur_eq_chr;
-
-
-    // 스킬객체
-    //public List<SkillBase> lt_skill = new();
 
 
     static public ItemBase InstItemBase( int csv_id )
@@ -74,11 +61,6 @@ public class ItemBase
     {
         csv = _csv;
         charPrcValue.Copy( csv.charPrcValue );
-    }
-
-    public string LangName()
-    {
-        return "";
     }
 
     public string GetName()
@@ -119,7 +101,6 @@ public class ItemBase
         charBase.charPrcValue.REMOVE_VAL_INF_RefClass( this );
     }
 
-
     virtual public BATTLE_ACTION_TARGET GetTargetType()
     {
         return BATTLE_ACTION_TARGET.One_Self_ALL;
@@ -142,47 +123,50 @@ public class ItemBase
         }
     }
 
-    virtual public void Action( BATTLE_SEL_GROUP sel_group ){}
+    virtual public void Action( BATTLE_SEL_GROUP sel_group ){}        
 
-    public void Save( BinaryWriter bw )
+
+    // static public void SaveItemBase( BinaryWriter bw , ItemBase item )
+    // {
+    //     if( item == null )
+    //     {
+    //         bw.Write( (byte)0 );
+    //         return;
+    //     }
+    //     System.Type type = item.GetType();
+    //     if( type == typeof( ItemBase ) )            bw.Write( (byte)1 );
+    //     if( type == typeof( Item_MatterMixture ) )  bw.Write( (byte)2 );
+    //     item.OnSave(bw);
+    // }
+    // static public ItemBase LoadItemBase( BinaryReader br )
+    // {
+    //     byte head = br.ReadByte();
+    //     if( head == 0 ) return null;
+    //     ItemBase item = null;
+    //     switch( head )
+    //     {
+    //         case 1: item = new ItemBase();break;
+    //         case 2: item = new Item_MatterMixture();break;
+    //     }
+
+    //     item.OnLoad(br);
+    //     return item;
+    // }
+
+    
+
+
+    // 장비아이템일 경우만 추가 정보
+    // 일반적으로는 csv 만 저장
+    public void OnSave( BinaryWriter bw )
+    {
+        bw.Write( csv.ID_int );
+
+    }
+    
+    public void OnLoad( BinaryReader br )
     {
         
-    }
-
-
-    public void Load( BinaryReader br )
-    {
-        
-    }
-
-
-
-    static public void SaveItemBase( BinaryWriter bw , ItemBase item )
-    {
-        if( item == null )
-        {
-            bw.Write( (byte)0 );
-            return;
-        }
-        System.Type type = item.GetType();
-        if( type == typeof( ItemBase ) )            bw.Write( (byte)1 );
-        if( type == typeof( Item_MatterMixture ) )  bw.Write( (byte)2 );
-        item.Save(bw);
-    }
-
-    static public ItemBase LoadItemBase( BinaryReader br )
-    {
-        byte head = br.ReadByte();
-        if( head == 0 ) return null;
-        ItemBase item = null;
-        switch( head )
-        {
-            case 1: item = new ItemBase();break;
-            case 2: item = new Item_MatterMixture();break;
-        }
-
-        item.Load(br);
-        return item;
     }
 }
 

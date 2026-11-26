@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// 마법 스킬 금지
 public class StateSkill_Disable_Magic : StateSkillBase
 {
     public override List<string> Tag()

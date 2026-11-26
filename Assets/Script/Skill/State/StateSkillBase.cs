@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 // 버프 , 디버프 , 상태이상 타입들 정의 
@@ -59,15 +60,12 @@ public class StateSkillBase
     public CharBase charBase;
 
     public int TURN_MAX;
-
     public int turn_cur;
-    
     // 관련 태그
     virtual public List<string> Tag()
     {
         return null;
     }
-
     public bool CheckTag( string tag )
     {
         List<string> tags = Tag();
@@ -93,5 +91,75 @@ public class StateSkillBase
         {
             // charBase 리브무 스킬 스테이트
         }
+    }
+
+    static public void SaveList( BinaryWriter bw , List<StateSkillBase> states )
+    {
+        bw.Write( states.Count );
+        foreach( var s in states )
+        {
+            if( s.GetType() == typeof( StateSkill_Afraid ) )                bw.Write( (byte)1 );
+            else if( s.GetType() == typeof( StateSkill_Anger ) )            bw.Write( (byte)2 );
+            else if( s.GetType() == typeof( StateSkill_Blind ) )            bw.Write( (byte)3 );
+            else if( s.GetType() == typeof( StateSkill_Burn ) )             bw.Write( (byte)4 );
+            else if( s.GetType() == typeof( StateSkill_Confusing ) )        bw.Write( (byte)5 );
+            else if( s.GetType() == typeof( StateSkill_Disable_CombatArts ))bw.Write( (byte)6 );
+            else if( s.GetType() == typeof( StateSkill_Disable_Magic ) )    bw.Write( (byte)7 );
+            else if( s.GetType() == typeof( StateSkill_Faint ) )            bw.Write( (byte)8 );
+            else if( s.GetType() == typeof( StateSkill_Fascination ) )      bw.Write( (byte)9 );
+            else if( s.GetType() == typeof( StateSkill_Paralysis ) )        bw.Write( (byte)10 );
+            else if( s.GetType() == typeof( StateSkill_Poison_Deadly ) )    bw.Write( (byte)11 );
+            else if( s.GetType() == typeof( StateSkill_Poison ) )           bw.Write( (byte)12 );
+            else if( s.GetType() == typeof( StateSkill_Sleep ) )            bw.Write( (byte)13 );
+
+            s.Save(bw);
+        }
+    }
+
+    static public List<StateSkillBase> LoadList( BinaryReader br )
+    {
+        List<StateSkillBase> states = new();
+
+        int c = br.ReadInt32();
+        for( int i = 0 ; i < c ; i++ )
+        {
+            StateSkillBase state = null;
+            byte bt = br.ReadByte();
+            switch( bt )
+            {
+                case 1: state = new StateSkill_Afraid(); break;
+                case 2: state = new StateSkill_Anger(); break;
+                case 3: state = new StateSkill_Blind(); break;
+                case 4: state = new StateSkill_Burn(); break;
+                case 5: state = new StateSkill_Confusing(); break;
+                case 6: state = new StateSkill_Disable_CombatArts(); break;
+                case 7: state = new StateSkill_Disable_Magic(); break;
+                case 8: state = new StateSkill_Faint(); break;
+                case 9: state = new StateSkill_Fascination(); break;
+                case 10: state = new StateSkill_Paralysis(); break;
+                case 11: state = new StateSkill_Poison_Deadly(); break;
+                case 12: state = new StateSkill_Poison(); break;
+                case 13: state = new StateSkill_Sleep(); break;
+            }
+            if( state == null )
+            {
+                Debug.LogError( "List<StateSkillBase> LoadList : " + bt );
+                return null;
+            }
+            states.Add( state );
+        }
+        return states;
+    }
+
+    // 상속 클래스에서 추가 데이터는 아직 없다.
+    // 클래스 타입만 저장한다.
+    public void Save( BinaryWriter bw )
+    {
+        
+    }
+
+    public void Load( BinaryReader br )
+    {
+        
     }
 }

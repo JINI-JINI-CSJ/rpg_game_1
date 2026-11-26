@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using CldTagSystem;
 using UnityEngine;
 
@@ -16,35 +18,38 @@ public enum _ARMY_FORCE
 // 캐릭터 객체 기본 , 플레이어 파티 , 적군 등등
 public class CharBase 
 {
+    // 
+    public uint UID;
     //===========================================
     // 설정
     // 원본으로만 가지고 있자. 실제값은 charPrcValue 에서 한다.
     public CSV_CharBaseStat csv;    
-    public int GRADE_CLASS;
     public int LEVEL;
     public _ARMY_FORCE armyForce;
-    public CSV_MagicPropDefine magic_prop; // 방어 마법 속성 , null 이면 없음
+    //public CSV_MagicPropDefine magic_prop; // 방어 마법 속성 , null 이면 없음
     //===========================================
 
 
     //===========================================
-    // 현재 상태
-    public CharPrcValue     charPrcValue = new();
+    // 현재 상태 , 저장
     public int cur_HP;
     public int cur_MP;
+    public List<ItemBase> items_EQ = new();    
+
+    // 상태이상 , 각종 버프 디버프 등등
+    public CldTagManager<StateSkillBase> tagStateObj = new();
+
+    //===========================================
+    // 현재 상태 , 인게임
+    public CharPrcValue     charPrcValue = new();
     // 캐릭터 내장 스킬
     public List<SkillBase> skills_Chr = new();
     // 추가 스킬
     public List<SkillBase> skills_ADD = new();
-    public List<ItemBase> items_EQ = new();    
-
     // 전투에서 공격을 선택했을때 기본 공격
     public SkillBase skillBase_Default;
     // 배틀 중 전투 커멘드
     public BattleCommand command;
-
-    // 상태이상 , 각종 버프 디버프 등등
-    public CldTagManager<SkillBase> tagStateObj = new();
 
     // 상태 태그들
     public const string TAG_STATE_SKILL         = "TAG_STATE_SKILL"; // 모든 상태 스킬 태그 
@@ -74,6 +79,51 @@ public class CharBase
     public event FuncEventChr evt_Chr;
 
     //===========================================
+    // 
+    public void Save( BinaryWriter bw )
+    {
+        // 기본 데이터
+        bw.Write( UID );
+        bw.Write( csv.ID_int );
+        bw.Write( LEVEL );
+        bw.Write( (byte)armyForce );
+
+        // 상태 데이터 , 플레이 아닌 경우는 필요 없긴하다.
+        bw.Write( cur_HP );
+        bw.Write( cur_MP );
+        SJ_ID_INT_Mng.SaveListRef<ItemBase>( bw , items_EQ );
+        List<StateSkillBase> states = tagStateObj.GetALLObj();
+        StateSkillBase.SaveList( bw , states );
+    }
+
+    public void Load( BinaryReader br )
+    {
+        UID = br.ReadUInt32();
+        if( UID > 0 ) SJ_ID_INT_Mng.G.AddInstObj( this , UID );
+        int csv_id = br.ReadInt32();
+        LEVEL = br.ReadInt32();
+        armyForce = (_ARMY_FORCE)br.ReadByte();
+
+        cur_HP = br.ReadInt32();
+        cur_MP = br.ReadInt32();
+        SJ_ID_INT_Mng.LoadListRef( br , items_EQ );
+        List<StateSkillBase> states = StateSkillBase.LoadList( br );
+        foreach( var s in states )
+        {
+            tagStateObj.AddTags( s , s.Tag() );
+        }
+
+        Leveling();
+        InitSkill_Chr();
+    }
+
+    public CharBase Copy()
+    {
+        CharBase charBase = new();
+        charBase.Make( csv , LEVEL , armyForce );
+
+        return charBase;
+    }
 
     public CharBase()
     {
@@ -151,12 +201,14 @@ public class CharBase
     public void Make( CSV_CharBaseStat _csv , int level , _ARMY_FORCE _force )
     {
         SetCSV( _csv );
-        Leveling( level );
+        LEVEL = level;
+
+        Leveling();
+        InitSkill_Chr();
 
         armyForce = _force;
         cur_HP = charPrcValue.HP;
         cur_MP = charPrcValue.MP;
-        InitSkill_Chr();
     }
 
 
@@ -166,9 +218,9 @@ public class CharBase
     }
 
     // 원본 csv 기준으로 다시 계산한다.
-    public void Leveling(int lv)
+    public void Leveling(int lv = -1)
     {
-        LEVEL = lv;
+        if( lv > 0 )LEVEL = lv;
         charPrcValue.CalcLevel_BySrc( csv.charPrcValue , LEVEL );
     }
 
@@ -185,7 +237,7 @@ public class CharBase
     public SkillBase AddSkill( CSV_Skill csv_skill , List<SkillBase> skills)
     {
         SkillBase skill = SkillBase.InstSkill( csv_skill );
-        skill.charHave = this;
+        skill.cur_charHave = this;
 
         skills.Add( skill );
         return skill;
@@ -193,7 +245,7 @@ public class CharBase
 
     public void AddSkill_ADD( SkillBase skill )
     {
-        skill.charHave = this;
+        skill.cur_charHave = this;
         skills_ADD.Add(skill);
     }
 

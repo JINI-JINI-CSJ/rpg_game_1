@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 //
@@ -54,6 +55,10 @@ public class _BIAS_COMMON
         }
         return rd_random.Step_Random();
     }
+
+    virtual public void OnSave( BinaryWriter bw ){}
+    virtual public void OnLoad( BinaryReader br ){}
+    virtual public void OnAfterWork(){}
 }
 
 

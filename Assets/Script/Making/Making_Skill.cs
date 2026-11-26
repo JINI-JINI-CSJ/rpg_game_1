@@ -21,10 +21,10 @@ public class Making_Skill
         CSV_Skill csv = GTF_CSV.csv_SkillPage_NORMAL.GetTag_Contain_One( rd , tag_base );
         
         SkillBase skill = SkillBase.InstSkill(csv);
-        skill.base_DATA = GTF_Common.Random_TargetRatioPow( rd , csv.def_atk );
+        skill.make_data = GTF_Common.Random_TargetRatioPow( rd , csv.def_atk );
 
         
-        skill.base_DATA.SetScore_RandomAddEff( rd , score_pow , score_add_eff , score_mp , tag_add_eff );
+        skill.make_data.SetScore_RandomAddEff( rd , score_pow , score_add_eff , score_mp , tag_add_eff );
         // 궁극기는 스킬 객체에서 처리하자.
         skill.useAble_ULTIMATE = ultimate;
 

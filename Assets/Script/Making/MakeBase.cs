@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 public class StockMakeInf
@@ -58,10 +59,12 @@ public class MakeBase
 {
     // 월드 최초 생성 , 게임 시나리오 처음 시작할때만.
     virtual public void OnMake(){}
+    virtual public void OnMakeAfter(){}    
 
-    virtual public void OnSave(){}
+    virtual public void OnSave( BinaryWriter bw ){}
 
-    virtual public void OnLoad(){}
+    virtual public void OnLoad( BinaryReader br ){}
+    virtual public void OnLoadAfter( BinaryReader br ){}
 
-    virtual public void OnAfterWork(){}
+
 }

@@ -70,12 +70,15 @@ public class RewardInf
         return str;
     }
 
-    public void Write( BinaryWriter bw )
+    public void Save( BinaryWriter bw )
     {
+        bw.Write( gold );
+        bw.Write( exp );
+        bw.Write( items.Count );
         
     }
 
-    public void Read( BinaryReader br )
+    public void Load( BinaryReader br )
     {
         
     }

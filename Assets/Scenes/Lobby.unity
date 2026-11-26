@@ -3654,37 +3654,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 415523676}
   m_CullTransparentMesh: 1
---- !u!1 &416627685
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 416627686}
-  m_Layer: 0
-  m_Name: IntroLobby
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &416627686
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 416627685}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &418664589
 GameObject:
   m_ObjectHideFlags: 0
@@ -7825,15 +7794,15 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 847299873}
+  - {fileID: 500335532}
+  - {fileID: 494608394}
   - {fileID: 1915293027}
   - {fileID: 1123512470}
-  - {fileID: 494608394}
-  - {fileID: 500335532}
+  - {fileID: 465253984}
   - {fileID: 781640009}
-  - {fileID: 847299873}
   - {fileID: 1060282248}
   - {fileID: 263777772}
-  - {fileID: 465253984}
   - {fileID: 1828502695}
   m_Father: {fileID: 644767062}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7859,8 +7828,8 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 6
-  m_StartCorner: 2
+  m_ChildAlignment: 4
+  m_StartCorner: 0
   m_StartAxis: 0
   m_CellSize: {x: 380, y: 150}
   m_Spacing: {x: 0, y: 0}
@@ -16191,7 +16160,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1860668373}
-  - component: {fileID: 1860668375}
   - component: {fileID: 1860668374}
   m_Layer: 0
   m_Name: Make_WorldMap
@@ -16243,14 +16211,57 @@ MonoBehaviour:
     SeaLevel: 0.42
     NumNations: 6
     NumRivers: 10
-    NumMajorCities: 10
-    NumMinorCities: 30
-    NumVillages: 100
-    NumDungeons: 200
-    NumRuins: 4
-    NumMagicTowers: 3
-    NumGraveyards: 3
-    NumVolcanoes: 2
+    CityTierDefs:
+    - Label: "\uC218\uB3C4"
+      Count: 0
+      ColorR: 245
+      ColorG: 215
+      ColorB: 50
+      IconRadius: 3
+    - Label: "\uB300\uB3C4\uC2DC"
+      Count: 12
+      ColorR: 235
+      ColorG: 155
+      ColorB: 40
+      IconRadius: 2
+    - Label: "\uC911\uB3C4\uC2DC"
+      Count: 20
+      ColorR: 200
+      ColorG: 120
+      ColorB: 30
+      IconRadius: 1
+    - Label: "\uC18C\uB3C4\uC2DC"
+      Count: 30
+      ColorR: 160
+      ColorG: 90
+      ColorB: 20
+      IconRadius: 1
+    SpotTypeDefs:
+    - Label: "\uB358\uC804"
+      Count: 4
+      ColorR: 200
+      ColorG: 50
+      ColorB: 50
+    - Label: "\uACE0\uB300\uC720\uC801"
+      Count: 4
+      ColorR: 200
+      ColorG: 170
+      ColorB: 75
+    - Label: "\uB9C8\uBC95\uD0D1"
+      Count: 3
+      ColorR: 135
+      ColorG: 85
+      ColorB: 200
+    - Label: "\uBB18\uC9C0"
+      Count: 3
+      ColorR: 100
+      ColorG: 135
+      ColorB: 170
+    - Label: "\uD654\uC0B0"
+      Count: 2
+      ColorR: 255
+      ColorG: 100
+      ColorB: 0
   RenderOpts:
     ShowNations: 1
     ShowBorders: 0
@@ -16260,19 +16271,6 @@ MonoBehaviour:
     ShowSpots: 1
     ShowGrid: 0
     GridInterval: 10
---- !u!114 &1860668375
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1860668372}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4ccbe7ca501909546a9ed5c95a246ffc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Make_WorldMap
-  worldForge: {fileID: 0}
 --- !u!1 &1865860051
 GameObject:
   m_ObjectHideFlags: 0
@@ -19698,5 +19696,4 @@ SceneRoots:
   - {fileID: 203844589}
   - {fileID: 310671621}
   - {fileID: 1711003402}
-  - {fileID: 416627686}
   - {fileID: 2146257645}

@@ -2,12 +2,15 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-public class SKILL_NORMAL_INF
+public enum SkillBase_TYPE
 {
-    public BATTLE_ACTION_TARGET  target;
-    public int      base_val;
-    public int      mp;
-    public float    add_pow;
+    None = 0 ,
+    SkillBase , // 일반 스킬
+    Skill_EnemyStateAdd , 
+    Skill_Make , 
+    Skill_MakeNormal , 
+    Skill_WeaponMastery , 
+
 }
 
 /// <summary>
@@ -16,24 +19,26 @@ public class SKILL_NORMAL_INF
 
 public class SkillBase 
 {
+    public int LEVEL;
+
+    //=============
+    // 일반 스킬
     public CSV_Skill csv;    
 
+    //=============
+    // 메이킹 스킬
+    // 기본 공격력 이외에 기타 지원 스킬도 참조 할수 있다.
+    // 탐문 , 함정 해체 등등  메이킹으로 만들었을 경우 참조하자.
+    public COMMON_MAKE_ACT_DATA make_data;
     // 궁극기 여부
     // 한번만 사용가능 
     public bool ULTIMATE; 
     public bool useAble_ULTIMATE;
 
-    // 기본 공격력 이외에 기타 지원 스킬도 참조 할수 있다.
-    // 탐문 , 함정 해체 등등  메이킹으로 만들었을 경우 참조하자.
-    //public SKILL_NORMAL_INF skill_normal_inf;
-    public COMMON_MAKE_ACT_DATA base_DATA;
 
-    // 부가 효과 있을때만.
-    public SkillBase skill_addEff; 
-
-    public CharBase charHave;
-    public int LEVEL;
-
+    //=============
+    //
+    public CharBase cur_charHave;
 
     static public SkillBase InstSkill( int csv_id , int level = 1 )
     {
@@ -66,6 +71,8 @@ public class SkillBase
         return inst_skill;
     }
 
+    //virtual public SkillBase_TYPE Get_SkillBase_TYPE(){return SkillBase_TYPE.SkillBase;}
+
     public void SetCSV( CSV_Skill _csv )
     {
         csv = _csv;
@@ -73,13 +80,13 @@ public class SkillBase
 
     virtual public BATTLE_ACTION_TARGET GetTargetType()
     {
-        if( base_DATA != null ) return base_DATA.GetBATTLE_ACTION_TARGET();
+        if( make_data != null ) return make_data.GetBATTLE_ACTION_TARGET();
         return BATTLE_ACTION_TARGET.One_Opp_Front;
     }
 
     virtual public void SelectTarget( SJ_COMMON.Func_Arg func_ok = null , SJ_COMMON.Func_VOID func_cancel = null )
     {
-        List<BATTLE_SEL_GROUP> lt = BattleTargetSelector.MakeSelectGroup( charHave.armyForce , GetTargetType() );
+        List<BATTLE_SEL_GROUP> lt = BattleTargetSelector.MakeSelectGroup( cur_charHave.armyForce , GetTargetType() );
         OnSelectTargetDefault( lt );
 
         BattleTargetSelector.Show( true , func_ok , func_cancel );
@@ -104,14 +111,84 @@ public class SkillBase
     }
     virtual public void OnAction( BATTLE_SEL_GROUP sel_group ){}
     virtual public void OnActionChar( CharBase chr ){}
-
-
-
     // 플레이어 (바닥 유아이) 에  스킬 효과 
     virtual public void OnViewEffect_Player( GameObject go ){}
-
     // 적군에  스킬 효과 
     virtual public void OnViewEffect_Enemy( GameObject go ){}
+
+    static  public void Save( BinaryWriter bw , SkillBase skill )
+    {
+        // 클래스 타입 , byte 
+        System.Type type = skill.GetType();
+        if( type == typeof( SkillBase ) )               bw.Write( (byte)1 );
+        if( type == typeof( Skill_EnemyStateAdd ) )     bw.Write( (byte)2 );
+        if( type == typeof( Skill_Make ) )              bw.Write( (byte)3 );
+        if( type == typeof( Skill_MakeNormal ) )        bw.Write( (byte)4 );
+        if( type == typeof( Skill_WeaponMastery ) )     bw.Write( (byte)5 );
+
+        skill.OnSave( bw );
+    }
+
+    virtual public void OnSave( BinaryWriter bw )
+    {
+        // 일반 1 , 메이킹 2
+        if( csv == null && make_data == null )
+        {
+            // 최소 1개 이상 이여야 한다.
+            Debug.LogError( "csv == null && base_DATA == null" );
+            return;
+        }
+
+        // 일단 각자 저장
+        if( csv != null )
+        {
+            bw.Write( csv.ID_int );
+        }
+        else
+        {
+            bw.Write( (int)0 );
+        }
+
+        if( make_data != null )
+        {
+            bw.Write( (byte)1 );
+            make_data.Save(bw);
+        }
+        else
+        {
+            bw.Write( (byte)0 );
+        }
+    }
+
+    static public SkillBase Load( BinaryReader br )
+    {
+        byte bt_skill_type = br.ReadByte();
+        SkillBase skill = null;
+        switch( bt_skill_type )
+        {
+            case 1:skill = new SkillBase();break;
+            case 2:skill = new Skill_EnemyStateAdd();break;
+            case 3:skill = new Skill_Make();break;
+            case 4:skill = new Skill_MakeNormal();break;
+            case 5:skill = new Skill_WeaponMastery();break;
+        }
+
+        skill.OnLoad( br );
+        return skill;
+    }
+
+    virtual public void OnLoad( BinaryReader br )
+    {
+        int csv_id = br.ReadInt32();
+        csv = GTF_CSV.csv_SkillPage_ALL.Find_Int( csv_id ) as CSV_Skill;
+
+        byte bt_make_data = br.ReadByte();
+        if( bt_make_data == 1 )
+        {
+            make_data = new();
+            make_data.Load( br );
+        }
+    }   
 }
 
 
@@ -119,56 +196,39 @@ public class SkillBase
 // 일단 중복 스킬은 제외하자.
 public class SkillBaseGroup
 {
-    public HashSet<int> hs_csv_id = new();
     public List<SkillBase> skills = new();
 
-    public void AddCSV( int csv_id )
+    public bool AddCSV( CSV_Skill csv )
     {
-        hs_csv_id.Add(csv_id);
-    }
-
-    public void AddCSV( List<CSV_Skill> csvs )
-    {
-        foreach( var s in csvs )
+        SkillBase skill = skills.Find( x=> x.csv.ID_int == csv.ID_int);
+        if( skill == null )
         {
-            AddCSV( s.ID_int );
-        }   
-    }
-
-    public void UpdateSkillBase()
-    {
-        foreach( var s in hs_csv_id )
-        {
-            SkillBase skill = skills.Find( x=> x.csv.ID_int == s);
-            if( skill == null )
-            {
-                skill = SkillBase.InstSkill( s );
-                skills.Add(skill);
-            }
+            skill = SkillBase.InstSkill( csv );
+            skills.Add(skill);
         }
+        else
+        {
+            return false;
+        }
+        return true;
     }
 
-    public void Read( BinaryReader br )
+    public void Save( BinaryWriter bw )
     {
-        hs_csv_id.Clear();
-        skills.Clear();
+        bw.Write( skills.Count );
+        foreach( var s in skills )SkillBase.Save( bw , s );
+    }    
+
+    public void Load( BinaryReader br )
+    {
         int c = br.ReadInt32();
-        for( int i = 0 ; i < c ; i++ )
+        for( int i = 0 ; i < c; i++ )
         {
-            int csv_id = br.ReadInt32();
-            AddCSV(csv_id);
+            SkillBase skill = SkillBase.Load( br );
+            skills.Add(skill);
         }
-        UpdateSkillBase();
     }
 
-    public void Write( BinaryWriter bw )
-    {
-        bw.Write( hs_csv_id.Count );
-        foreach( var s in hs_csv_id )
-        {
-            bw.Write( s );
-        }
-    }
 
     // 메이킹용 추가 스킬들
     // 추가 효과 스킬들 태그로 한다. 
@@ -187,7 +247,7 @@ public class SkillBaseGroup
                 return;
             }
             CSV_Skill csv = rd.RandomList( cSV_Skills , true );
-            AddCSV(csv.ID_int);
+            AddCSV(csv);
         }
     }
 }

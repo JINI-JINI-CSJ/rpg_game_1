@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 
 // 1안
@@ -30,6 +31,7 @@ public class _BIAS_MISSION : _BIAS_COMMON
 
     public override void OnSetRandom_Init()
     {
+        // csv장편 임무일경우
         if( csv != null )
         {
             AddObj( MISSION_TYPE.DefeatEnemyNormal , csv.per_DefeatEnemyNormal );
@@ -45,6 +47,7 @@ public class _BIAS_MISSION : _BIAS_COMMON
         }
         else
         {
+            // 완전 무작위
             AddObj( MISSION_TYPE.DefeatEnemyNormal );
             AddObj( MISSION_TYPE.DefeatEnemyBoss );
             AddObj( MISSION_TYPE.GetItem  );
@@ -61,6 +64,12 @@ public class _BIAS_MISSION : _BIAS_COMMON
     public MISSION_TYPE RandomMission()
     {
         return (MISSION_TYPE)Random();
+    }
+
+    public override void OnSave(BinaryWriter bw)
+    {
+        // 정해진 csv 가 있으면 id 만 저장
+        // ..
     }
 }
 

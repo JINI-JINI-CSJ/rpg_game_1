@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 
 /// <summary>
@@ -6,13 +7,6 @@ using UnityEngine;
 
 public class RumorBase
 {
-    // // 템플릿 1 종류 
-    // public int title_Template_1;
-    // // 템플릿 2 내용
-    // public int title_Template_2;
-    // virtual public string GetTitle(){return "제목";}
-    // virtual public string GetDesc(){return "내용";}
-
     public uint ID;
 
     // 진실 여부 , 현재는 획득 후 바로 확인 및 삭제
@@ -33,5 +27,15 @@ public class RumorBase
     public string GetDesc()
     {
         return "";
+    }
+
+    static public void Save( BinaryWriter bw , RumorBase rumor )
+    {
+        
+    }
+
+    static public RumorBase Load( BinaryReader br )
+    {
+        return new();
     }
 }

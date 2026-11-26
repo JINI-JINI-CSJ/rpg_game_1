@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System;
 using System.Reflection;
 using System.Linq;
+using System.IO;
 
 // 유니티 
 //using UnityEngine;
@@ -172,6 +173,50 @@ public class SJ_CSharpUtil
                 {
                         action_base += act_call;
                 }
+        }
+
+        static public void BinaryWriter_List<T>(BinaryWriter bw, List<T> lt)
+        {
+                bw.Write(lt.Count);
+
+                foreach (var s in lt)
+                {
+                        if (s is int v1) bw.Write(v1);
+                        else if (s is float v2) bw.Write(v2);
+                        else if (s is double v3) bw.Write(v3);
+                        else if (s is long v4) bw.Write(v4);
+                        else if (s is bool v5) bw.Write(v5);
+                        else if (s is short v6) bw.Write(v6);
+                        else if (s is byte v7) bw.Write(v7);
+                        else if (s is string v8) bw.Write(v8);
+                        else throw new NotSupportedException($"Unsupported type: {typeof(T)}");
+                }
+        }
+
+        static public List<T> BinaryReader_List<T>(BinaryReader br)
+        {
+                int count = br.ReadInt32();
+                List<T> lt = new List<T>(count);
+
+                for (int i = 0; i < count; i++)
+                {
+                        object value;
+
+                        if      (typeof(T) == typeof(int))    value = br.ReadInt32();
+                        else if (typeof(T) == typeof(float))  value = br.ReadSingle();
+                        else if (typeof(T) == typeof(double)) value = br.ReadDouble();
+                        else if (typeof(T) == typeof(long))   value = br.ReadInt64();
+                        else if (typeof(T) == typeof(bool))   value = br.ReadBoolean();
+                        else if (typeof(T) == typeof(short))  value = br.ReadInt16();
+                        else if (typeof(T) == typeof(byte))   value = br.ReadByte();
+                        else if (typeof(T) == typeof(string)) value = br.ReadString();
+                        else
+                        throw new NotSupportedException($"Unsupported type: {typeof(T)}");
+
+                        lt.Add((T)value);
+                }
+
+                return lt;
         }
 }
 

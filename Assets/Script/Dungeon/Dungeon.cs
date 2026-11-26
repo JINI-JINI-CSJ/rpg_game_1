@@ -52,7 +52,7 @@ public class DropItemInfo
         public void Save( BinaryWriter bw )
         {
             bw.Write( per );
-            ItemBase.SaveItemBase( bw , itemBase );
+            //ItemBase.SaveItemBase( bw , itemBase );
 
             bw.Write( eq_sc_add );
             bw.Write( eq_sc_minus );
@@ -64,7 +64,7 @@ public class DropItemInfo
         {
             per = br.ReadSingle();
             byte item_data = br.ReadByte();
-            itemBase = ItemBase.LoadItemBase( br );
+            //itemBase = ItemBase.LoadItemBase( br );
 
             eq_sc_add = br.ReadInt32();
             eq_sc_minus = br.ReadInt32();
@@ -379,6 +379,8 @@ public class DungeonLayerInfo
             fieldItem.dropItemInfo.LoadCSV( rd ,csv_DropPer , level , EnemyRarityGrade.Normal , tagItem );
             fieldItems.Add( fieldItem );
         }
+
+    
     }
 
     static public void MakeEnemyList( List<ENEMY_INFO> lt_enemy , Mng_X128SS rd  , int level , int total_enemy , string tagPartEnemy , CSV_DropRewardPer csv_DropPer , EnemyRarityGrade _rarityGrade , int _line_front_back , 
@@ -499,6 +501,23 @@ public class DungeonLayerInfo_Group
         }
     }
 
+    public void Save( BinaryWriter bw )
+    {
+        bw.Write( dungeonLayers.Count );
+        foreach( var s in dungeonLayers ) s.Save(bw);
+    }
+
+    public void Load( BinaryReader br )
+    {
+        int cnt_dungeonLayers = br.ReadInt32();
+        for( int i = 0 ; i < cnt_dungeonLayers ; i++ )
+        {
+            DungeonLayerInfo layerInfo = new();
+            layerInfo.Load( br );
+            dungeonLayers.Add( layerInfo );
+        }
+    }
+
 }
 
 
@@ -542,7 +561,19 @@ public class DungeonInfo
         DungeonLayerInfo_Group  layerInfo_Group = new();
         layerInfo_Group.Make( total_layer , _res_dungeon  ,level_start , level_end , rd , tagPartEnemy , isBoss , strCSV_DropPer , tagItem );
     }
+
+    public void Save( BinaryWriter bw )
+    {
+        bw.Write( ID );
+        
+    }
+
+    public void Load( BinaryReader br )
+    {
+        
+    }
 }
+
 
 
 //=================================================================================================

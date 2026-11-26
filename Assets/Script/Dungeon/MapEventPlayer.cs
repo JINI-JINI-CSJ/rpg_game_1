@@ -52,6 +52,11 @@ public class MapEventPlayer : MonoBehaviour
             return false;
         }
 
+        if( syncMono.gameObject.activeSelf == false )
+        {
+            return false;
+        }
+
         syncMono.StartPlay();
         return true;
     } 

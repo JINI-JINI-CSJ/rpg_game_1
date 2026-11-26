@@ -63,10 +63,11 @@ public class PlayerMover : SJ_MapTileMover
             if( string.IsNullOrEmpty( trg_evt ) == false )
             {
                 // 트리거 실행
-                if( MapEventPlayer.RunEventPlay( trg_evt ) == false )
-                {
-                }
-                return;
+                // if( MapEventPlayer.RunEventPlay( trg_evt ) == false )
+                // {
+                // }
+                // return;
+                MapEventPlayer.RunEventPlay( trg_evt );
             }
         }
 

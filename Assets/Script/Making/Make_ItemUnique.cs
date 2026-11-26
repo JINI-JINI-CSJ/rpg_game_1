@@ -3,6 +3,8 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
+// 메이킹 순서 : 글로벌 다음, 2
+
 public class CSV_ITEM_PopRefill<CSV_Item> : SJ_ListPopRefill<CSV_Item>
 {
     public Mng_X128SS rd;
@@ -57,11 +59,18 @@ public class Make_ItemUnique : MakeBase
 
     override public void OnMake()
     {
-        Make_EqItem();
+        // 일단 미리 만들지 않는다.
+        // 각 이벤트 행사들이 직접 만들자.
+        // 장편 스토리에서 전설 무기 만들자.
+        //Make_EqItem();
+
+        // 레시피는 미리 만들기
         Load_CollectItem();
-        MakeRecipe();
+        RecipeGroupMng.Make();
     }
 
+    // 장비 아이템 만들기
+    // 무작위로 만듬
     public void Make_EqItem()
     {
         // 동급 듭급에서 가장 좋은 장비 아이템
@@ -105,6 +114,7 @@ public class Make_ItemUnique : MakeBase
     }
 
 
+
     public void Load_CollectItem()
     {
         // 수집 아이템 분류
@@ -135,7 +145,6 @@ public class Make_ItemUnique : MakeBase
         CSV_ITEM_PopRefill<CSV_Item> popRefill = new();
         popRefill.rd = GTF_Random.rd_make_item;
         popRefill.InitList( csv_Items_MATTER_all );
-
         int num_prc = 0;
         while( true )
         {
@@ -166,13 +175,7 @@ public class Make_ItemUnique : MakeBase
         }
     }
 
-    /// <summary>
-    /// 레시피 만들기
-    /// </summary>
-    public void MakeRecipe()
-    {
-        
-    }
+
 
     public CSV_Item _Get_CollectItem( Mng_X128SS rd )
     {
@@ -180,10 +183,7 @@ public class Make_ItemUnique : MakeBase
         return null;
     }
 
-    static public CSV_Item Get_CollectItem( Mng_X128SS rd )
-    {
-        return G._Get_CollectItem( rd );
-    }
+    static public CSV_Item Get_CollectItem( Mng_X128SS rd ){return G._Get_CollectItem( rd );}
 
     // // 정의된 소모품 , 장비품만 가져온다.
     // // 수집품은 따로한다.

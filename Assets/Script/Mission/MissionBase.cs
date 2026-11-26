@@ -44,10 +44,16 @@ public enum MISSION_TYPE
 // 단서완료도 포함
 public class MissionBase 
 {
-    public uint ID;
+    // 기본 데이터
+    public uint UID;
+    public RewardInf rewardInf = new();
+    public int LEVEL;    
 
+    //=======================
+    //연퀘 임무
     // 연퀘일 경우 가장 처음 임무
     public MissionBase first_mission;
+    public uint ID_first_mission;
 
     // 루트에는 거의 무조건 존재하게 하자.
     // 연퀘나 다중퀘에는 루트에 한개가 기준이지만 특별한 경우 임무 객체마다 있을수 있다.
@@ -56,8 +62,11 @@ public class MissionBase
     // 연퀘가 있을 경우 다음 퀘스트
     // 다음 항목 하위 항목과 별개이다.
     public MissionBase next_mission;
+    public uint ID_next_mission;
 
 
+    //=======================
+    //하위 임무
     // 하위 임무가 있을때만.    
     public int depth;
     // 다중퀘 일경우 루트 노드
@@ -65,9 +74,9 @@ public class MissionBase
     public MissionBase par_mission;
     // 충족해야할 미션 완료들 , 하위 미션들 , 단일 미션이면 없다.
     public List<MissionBase> child_missions = new();
-    // 보상
-    public RewardInf rewardInf = new();
-    public int LEVEL;
+
+
+
 
 
     // 대표 단어들 
@@ -153,7 +162,8 @@ public class MissionBase
         SJ_ID_INT_Mng id_make , Mng_X128SS _rd , int child_num  , _BIAS_MISSION bias_type , int LV_start , int LV_end , 
         int _diff , int max_depth, int _depth , MissionBase _par_mission , MissionBase _root_mission  , SJ_DIC<string> _dic )
     {
-        ID = id_make.Make_UID( typeof(MissionBase) );
+        UID = id_make.Make_UID( typeof(MissionBase) );
+        id_make.AddInstObj( this , UID );
         rd = _rd;
         par_mission = _par_mission;
         root_mission = _root_mission;
@@ -186,14 +196,18 @@ public class MissionBase
     {
         switch( type )
         {
-            case MISSION_TYPE.DefeatEnemyNormal:return new Mission_DefeatEnemy();
-            case MISSION_TYPE.DefeatEnemyBoss:  return new Mission_DefeatEnemy();       // 보스도 일단 같게
+            case MISSION_TYPE.Affection:        return new Mission_Affection();            
+            case MISSION_TYPE.DefeatEnemyNormal:return new Mission_DefeatEnemyNormal();
+            case MISSION_TYPE.DefeatEnemyBoss:  return new Mission_DefeatEnemyBoss();       
+            case MISSION_TYPE.Delivery:         return new Mission_Delivery();      
             case MISSION_TYPE.DungeonConquer:   return new Mission_DungeonConquer();
+            case MISSION_TYPE.DungeonObjCheckUp:return new Mission_DungeonObjCheckUp();
+            case MISSION_TYPE.Escort:           return new Mission_Escort();
             case MISSION_TYPE.GetItem:          return new Mission_GetItem();
             case MISSION_TYPE.GetRumor:         return new Mission_GetRumor();
-            case MISSION_TYPE.Affection:        return new Mission_Affection();
+            case MISSION_TYPE.ManyBattle:       return new Mission_ManyBattle();
         }
-        return null;
+        return new MissionBase();
     }
 
     // 한개만 만들기
@@ -209,10 +223,72 @@ public class MissionBase
 
 
     virtual public void OnCreateMission(){}
-    virtual public void OnLoad( BinaryReader br ){}
-    virtual public void OnSave( BinaryWriter bw ){}
     virtual public void OnAfterLoad(){}
 
-    
+    static public void Save( BinaryWriter bw , MissionBase mission )
+    {
+        System.Type type = mission.GetType();
+        if( type == typeof(MissionBase) )                       bw.Write( (byte)1 );
+        else if( type == typeof(Mission_DefeatEnemyNormal) )    bw.Write( (byte)2 );
+        else if( type == typeof(Mission_DefeatEnemyBoss) )      bw.Write( (byte)3 );
+        else if( type == typeof(Mission_Delivery) )             bw.Write( (byte)4 );
+        else if( type == typeof(Mission_DungeonConquer) )       bw.Write( (byte)5 );
+        else if( type == typeof(Mission_DungeonObjCheckUp) )    bw.Write( (byte)6 );
+        else if( type == typeof(Mission_Escort) )               bw.Write( (byte)7 );
+        else if( type == typeof(Mission_GetItem) )              bw.Write( (byte)8 );
+        else if( type == typeof(Mission_GetRumor) )             bw.Write( (byte)9 );
+        else if( type == typeof(Mission_ManyBattle) )           bw.Write( (byte)10 );
+        mission.OnSave(bw);
+    }
 
+    static public MissionBase Load( BinaryReader br )
+    {
+        MissionBase mission = null;
+        byte bt_type = br.ReadByte();
+        switch( bt_type )
+        {
+            case 1: mission = new MissionBase();break;
+            case 2: mission = new Mission_DefeatEnemyNormal();break;
+            case 3: mission = new Mission_DefeatEnemyBoss();break;
+            case 4: mission = new Mission_Delivery();break;
+            case 5: mission = new Mission_DungeonConquer();break;
+            case 6: mission = new Mission_DungeonObjCheckUp();break;
+            case 7: mission = new Mission_Escort();break;
+            case 8: mission = new Mission_GetItem();break;
+            case 9: mission = new Mission_GetRumor();break;
+            case 10: mission = new Mission_ManyBattle();break;
+        }
+        if( mission == null )
+        {
+            Debug.LogError( " mission == null : " + bt_type );
+            return null;
+        }
+        mission.OnLoad( br );
+        return mission;
+    }
+
+    virtual public void OnSave( BinaryWriter bw )
+    {
+        // 아이디
+        bw.Write( UID );
+
+        // 보상 
+        rewardInf.Save(bw);
+
+        // 
+        bw.Write( LEVEL );
+
+        // 연퀘 
+
+        // 하위 퀘
+    }
+
+    virtual public void OnLoad( BinaryReader br )
+    {
+        UID = br.ReadUInt32();
+        rewardInf.Load( br );
+        LEVEL = br.ReadInt32();
+
+        
+    }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 // ─────────────────────────────────────────────────────────────
@@ -35,6 +36,23 @@ namespace CldTagSystem
         // 빈 읽기전용 셋 — null 반환 방지용 공유 인스턴스
         private static readonly IReadOnlyCollection<T>      _emptyObjects = Array.Empty<T>();
         private static readonly IReadOnlyCollection<string> _emptyTags    = Array.Empty<string>();
+
+        // csj
+        public Dictionary<string, HashSet<T>> Get_tagToObjects()
+        {
+            return _tagToObjects;
+        }
+
+        public List<T> GetALLObj()
+        {
+            List<T> values = new();
+            foreach( var s in _tagToObjects )
+            {
+                values.AddRange( s.Value.ToArray() );
+            }
+            return values;
+        }
+
 
         public CldTagManager(int initialCapacity = 64)
         {
@@ -108,6 +126,11 @@ namespace CldTagSystem
         public void AddTags(T obj, params string[] tags)
         {
             if (tags == null) return;
+            foreach (var t in tags) AddTag(obj, t);
+        }
+
+        public void AddTags(T obj, List<string> tags )
+        {
             foreach (var t in tags) AddTag(obj, t);
         }
 

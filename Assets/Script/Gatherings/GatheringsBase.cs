@@ -1,12 +1,15 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 /// <summary>
 /// 행사 , 이벤트
 /// 무투회 , 인공던전 , 대항전 , 경매장 , 암시장 등등.
+/// 
+/// 도시 시설을 상속 받자.
 /// </summary>
 
-public class GatheringsBase 
+public class GatheringsBase : CityPartBase
 {
     // 전용 생성 랜덤
     public Mng_X128SS rd_self;
@@ -91,10 +94,10 @@ public class GatheringsBase
             }              
         }  
     }
-
-
     virtual public void OnMake(){}
 
+    virtual public void OnSave( BinaryWriter bw ){}
+    virtual public void OnLoad( BinaryReader br ){}
 
 
     // 행사 시작

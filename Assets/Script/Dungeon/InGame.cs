@@ -114,9 +114,15 @@ public class InGame : MonoBehaviour
 
 
     [ContextMenu("전투 테스트")]
-    public void BattleTEST()
+    public void TEST_Battle()
     {
         BattleMain.BattleTEST();
+    }
+
+    [ContextMenu("로비로딩 테스트")]
+    public void TEST_SceneLoad_Lobby()
+    {
+        SJ_UILoadingScene.LoadScene( "Lobby" );
     }
 
 }

@@ -2,8 +2,9 @@ using UnityEngine;
 using QuadTreeSystem;
 using WorldForge;
 using System.Collections.Generic;
+using System.IO;
 
-
+// 메이킹 순서 : 아이템 및 캐릭터 등등 이후 , 4 
 /// <summary>
 /// WorldForgeManager 클래스로 만들자.
 /// 그 후 포인트들을 전부 쿼드트리에 넣자.
@@ -24,13 +25,19 @@ public class Make_WorldMap : MakeBase
     // 쿼드트리 해쉬 태그 , 기본 수치
     public const int HS_TAG_SPOT = 1000;
 
-    // 인덱스 , 도시
+    //=============================================================================================
+    // 저장
+    // 인덱스(ID 아님!!) , 도시
+    // 인덱스는 클로드 맵 생성기 순서 이다.
     public Dictionary<int, City>            dic_world_idx_city = new();
+    // 인덱스(ID 아님!!) , 외부 던전
+    public Dictionary<int, DungeonInfo>     dic_world_idx_dungeon = new();
+
+
+    //=============================================================================================
+    // 캐쉬
     // 도시 등급별 정리
     public Dictionary<int,List<City>>       dic_tire_City = new();
-
-    // 인덱스 , 외부 던전
-    public Dictionary<int, DungeonInfo>     dic_world_idx_dungeon = new();
     // 던전 형태별 정리
     public Dictionary<DUNGEON_TYPE,List<DungeonInfo>>       dic_type_dungeon = new();
 
@@ -84,57 +91,153 @@ public class Make_WorldMap : MakeBase
     }
     private void OnAfterMakeWorld(WorldData w)
     {
-        InitQuadTree();
-        MakingMain.NextMake();
-    }
-
-    public override void OnSave(){}
-    public override void OnLoad()
-    {
-        InitQuadTree();
-    }
-
-    public void InitQuadTree()
-    {
-        Debug.Log( "월드 : 시티 : " + worldForge.CurrentWorld.Cities.Count + "     던전 스폿 : " + worldForge.CurrentWorld.Spots.Count );
-
-
-        // 월드 메이커는 0 위치 시작 , 넓이 인자로 되 있다.
-        quadTree = new QuadTree( Vector2.zero , new Vector2( worldForge.CurrentWorld.Width , worldForge.CurrentWorld.Height ) );
-
-        // 도시
+        // 도시 객체 생성 및 아이디 정하기
         for( int i = 0 ; i < worldForge.CurrentWorld.Cities.Count ; i++ )
         {
-            CityData city = worldForge.CurrentWorld.Cities[i];
-            InsertQuad_City( city , i );
+            CityData cityData = worldForge.CurrentWorld.Cities[i];
+            City city = new();
+            city.ID = MakingMain.Make_UID( typeof(City) );
+            MakingMain.IDMaker().AddInstObj( city ,  city.ID);
+
+            city.idx_world_data = i;
+            city.cityData = cityData;
+            dic_world_idx_city[i] = city;
         } 
 
         // 던전
         for( int i = 0 ; i < worldForge.CurrentWorld.Spots.Count ; i++ )
         {
-            SpotData spot = worldForge.CurrentWorld.Spots[i];
-            InsertQuad_Spot( spot , i );
+            SpotData spotData = worldForge.CurrentWorld.Spots[i];
+            DungeonInfo dungeon = new();
+            dungeon.ID =  MakingMain.Make_UID( typeof(DungeonInfo) );
+            MakingMain.IDMaker().AddInstObj( dungeon , dungeon.ID );
+            dungeon.randomSeed = GTF_Random.rd_make_common.NextUInt();
+            dungeon.spotData = spotData;
+            dic_world_idx_dungeon[i] = dungeon;
+        }
+
+        InitQuadTree();
+        MakingMain.NextMake();
+    }
+
+
+    public override void OnSave(BinaryWriter bw)
+    {
+        // dic_world_idx_city , dic_world_idx_dungeon
+        // 순서대로 넣자. 인덱스 순서이기 때문에 단순히 순서대로 저장하면 된다.
+        bw.Write( dic_world_idx_city.Count );
+        foreach( var s in dic_world_idx_city )
+        {
+            City city = s.Value;
+            city.Save( bw );
+        }
+        
+        bw.Write( dic_world_idx_dungeon.Count );
+        foreach( var s in dic_world_idx_dungeon )
+        {
+            DungeonInfo dungeon = s.Value;
+            dungeon.Save( bw );
         }
     }
 
-    // 해쉬 태그는 등급으로 넣는다
-    void InsertQuad_City( CityData cityData , int idx_world )
+    public override void OnLoad(BinaryReader br)
     {
-        Vector2 pos = new Vector2( cityData.X , cityData.Y );
-        City city = new();
-        city.ID = MakingMain.Make_UID( typeof(City) );
-        city.idx_world_data = idx_world;
-        city.cityData = cityData;
-        List<City> lt = null;
-        if( dic_tire_City.TryGetValue( cityData.Tier , out lt ) == false )
+        int cnt_dic_world_idx_city = br.ReadInt32();
+        for( int i = 0 ; i < cnt_dic_world_idx_city ; i++ )
         {
-            lt = new();
-            dic_tire_City[cityData.Tier] = lt;
+            City city = new();
+            city.Load(br);
+            dic_world_idx_city[i] = city;
+            MakingMain.IDMaker().AddInstObj( city ,  city.ID);
         }
-        lt.Add( city );
-        dic_world_idx_city[idx_world] = city;
-        quadTree.Insert( pos , cityData.Tier , city );
+
+        int cnt_dic_world_idx_dungeon = br.ReadInt32();
+        for( int i = 0 ; i < cnt_dic_world_idx_dungeon ; i++ )
+        {
+            DungeonInfo dungeon = new();
+            dungeon.Load(br);
+            dic_world_idx_dungeon[i] = dungeon;
+            MakingMain.IDMaker().AddInstObj( dungeon ,  dungeon.ID);
+        }
     }
+
+    
+
+    // 쿼드 트리 및 정리
+    public void InitQuadTree()
+    {
+        //Debug.Log( "월드 : 시티 : " + worldForge.CurrentWorld.Cities.Count + "     던전 스폿 : " + worldForge.CurrentWorld.Spots.Count );
+
+        // 월드 메이커는 0 위치 시작 , 넓이 인자로 되 있다.
+        quadTree = new QuadTree( Vector2.zero , new Vector2( worldForge.CurrentWorld.Width , worldForge.CurrentWorld.Height ) );
+
+        foreach(var s in dic_world_idx_city)
+        {
+            City city = s.Value;
+            Vector2 pos = new Vector2( city.cityData.X , city.cityData.Y );
+            quadTree.Insert( pos , city.cityData.Tier , city );
+
+            // 티어 정리
+            List<City> lt = null;
+            if( dic_tire_City.TryGetValue( city.cityData.Tier , out lt ) == false )
+            {
+                lt = new();
+                dic_tire_City[city.cityData.Tier] = lt;
+            }
+            lt.Add( city );
+        }
+
+        foreach( var s in dic_world_idx_dungeon )
+        {
+            DungeonInfo dungeon = s.Value;
+            Vector2 pos = new Vector2( dungeon.spotData.X , dungeon.spotData.Y );
+            quadTree.Insert( pos , dungeon.spotData.SpotTypeId + HS_TAG_SPOT , dungeon );
+
+            List<DungeonInfo> dungeonInfos = null;
+            DUNGEON_TYPE dUNGEON_TYPE = DUNGEON_TYPE.None;
+            dUNGEON_TYPE = (DUNGEON_TYPE)dungeon.spotData.SpotTypeId;
+            dungeon.dUNGEON_TYPE = dUNGEON_TYPE;
+            if( dic_type_dungeon.TryGetValue( dUNGEON_TYPE , out dungeonInfos ) == false )
+            {
+                dungeonInfos = new();
+                dic_type_dungeon[dUNGEON_TYPE] = dungeonInfos;
+            }
+            dungeonInfos.Add(dungeon);
+        }
+
+        // 도시
+        // for( int i = 0 ; i < worldForge.CurrentWorld.Cities.Count ; i++ )
+        // {
+        //     CityData city = worldForge.CurrentWorld.Cities[i];
+        //     InsertQuad_City( city , i );
+        // } 
+
+        // // 던전
+        // for( int i = 0 ; i < worldForge.CurrentWorld.Spots.Count ; i++ )
+        // {
+        //     SpotData spot = worldForge.CurrentWorld.Spots[i];
+        //     InsertQuad_Spot( spot , i );
+        // }
+    }
+
+    // 해쉬 태그는 등급으로 넣는다
+    // void InsertQuad_City( CityData cityData , int idx_world )
+    // {
+    //     Vector2 pos = new Vector2( cityData.X , cityData.Y );
+    //     City city = new();
+    //     city.ID = MakingMain.Make_UID( typeof(City) );
+    //     city.idx_world_data = idx_world;
+    //     city.cityData = cityData;
+    //     List<City> lt = null;
+    //     if( dic_tire_City.TryGetValue( cityData.Tier , out lt ) == false )
+    //     {
+    //         lt = new();
+    //         dic_tire_City[cityData.Tier] = lt;
+    //     }
+    //     lt.Add( city );
+    //     dic_world_idx_city[idx_world] = city;
+    //     quadTree.Insert( pos , cityData.Tier , city );
+    // }
 
 
     static public City GetCity_WorldIdx(int idx)
@@ -157,33 +260,75 @@ public class Make_WorldMap : MakeBase
         return new List<City>( lt );
     }
 
-    void InsertQuad_Spot( SpotData spotData , int idx_dungeon )
-    {
-        Vector2 pos = new Vector2( spotData.X , spotData.Y );
+    // void InsertQuad_Spot( SpotData spotData , int idx_dungeon )
+    // {
+    //     Vector2 pos = new Vector2( spotData.X , spotData.Y );
 
-        DungeonInfo dungeon = new();
-        dungeon.ID =  MakingMain.Make_UID( typeof(DungeonInfo) );
-        dungeon.randomSeed = GTF_Random.rd_make_common.NextUInt();
-        dungeon.spotData = spotData;
+    //     DungeonInfo dungeon = new();
+    //     dungeon.ID =  MakingMain.Make_UID( typeof(DungeonInfo) );
+    //     dungeon.randomSeed = GTF_Random.rd_make_common.NextUInt();
+    //     dungeon.spotData = spotData;
 
-        // 해시 태그는 기본 수치 + SpotTypeId
-        quadTree.Insert( pos , spotData.SpotTypeId + HS_TAG_SPOT , dungeon );
+    //     // 해시 태그는 기본 수치 + SpotTypeId
+    //     quadTree.Insert( pos , spotData.SpotTypeId + HS_TAG_SPOT , dungeon );
 
-        dic_world_idx_dungeon[idx_dungeon] = dungeon;
-        List<DungeonInfo> dungeonInfos = null;
-        DUNGEON_TYPE dUNGEON_TYPE = DUNGEON_TYPE.None;
-        dUNGEON_TYPE = (DUNGEON_TYPE)spotData.SpotTypeId;
-        dungeon.dUNGEON_TYPE = dUNGEON_TYPE;
-        if( dic_type_dungeon.TryGetValue( dUNGEON_TYPE , out dungeonInfos ) == false )
-        {
-            dungeonInfos = new();
-            dic_type_dungeon[dUNGEON_TYPE] = dungeonInfos;
-        }
-        dungeonInfos.Add(dungeon);
-    }
+    //     dic_world_idx_dungeon[idx_dungeon] = dungeon;
+    //     List<DungeonInfo> dungeonInfos = null;
+    //     DUNGEON_TYPE dUNGEON_TYPE = DUNGEON_TYPE.None;
+    //     dUNGEON_TYPE = (DUNGEON_TYPE)spotData.SpotTypeId;
+    //     dungeon.dUNGEON_TYPE = dUNGEON_TYPE;
+    //     if( dic_type_dungeon.TryGetValue( dUNGEON_TYPE , out dungeonInfos ) == false )
+    //     {
+    //         dungeonInfos = new();
+    //         dic_type_dungeon[dUNGEON_TYPE] = dungeonInfos;
+    //     }
+    //     dungeonInfos.Add(dungeon);
+    // }
 
     static public int Get_HashTag_Spot( DUNGEON_TYPE t )
     {
         return HS_TAG_SPOT + (int)t;
+    }
+
+
+
+    static public void Save_CityData(BinaryWriter bw , CityData cityData )
+    {
+        bw.Write( cityData.X );
+        bw.Write( cityData.Y );
+        bw.Write( cityData.Name );
+        bw.Write( cityData.Nation );
+        bw.Write( cityData.Tier );
+        bw.Write( cityData.Score );
+    }
+
+    static public CityData Load_CityData( BinaryReader br )
+    {
+        CityData cityData = new();
+        cityData.X = br.ReadInt32();
+        cityData.Y = br.ReadInt32();
+        cityData.Name = br.ReadString();
+        cityData.Nation = br.ReadInt32();
+        cityData.Tier = br.ReadInt32();
+        cityData.Score = br.ReadSingle();
+        return cityData;
+    }
+
+    static public void Save_SpotData( BinaryWriter bw , SpotData spotData )
+    {
+        bw.Write( spotData.X );
+        bw.Write( spotData.Y );
+        bw.Write( spotData.SpotTypeId );
+        bw.Write( spotData.Name );
+    }
+
+    static public SpotData Save_SpotLoad( BinaryReader br )
+    {
+        SpotData spotData = new();
+        spotData.X = br.ReadInt32();
+        spotData.Y = br.ReadInt32();
+        spotData.SpotTypeId = br.ReadInt32();
+        spotData.Name = br.ReadString();
+        return spotData;
     }
 }

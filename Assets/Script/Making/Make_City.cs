@@ -3,6 +3,8 @@ using QuadTreeSystem;
 using UnityEngine;
 using WorldForge;
 
+// 메이킹 순서 : 월드 다음 , 5
+
 // 도파민 위주로 하자.
 // 현재 소문은 이걸로만 할까?
 // 알려지지 않은 도시 던전 , 특수 도시 던전
@@ -98,14 +100,16 @@ public class Make_City : MakeBase
 
         // 총 특수 도시를 다 하거나 , 특수 태그가 다 없어질때까지.
         // 여기에 해당하는 도시들은 CITY_FIND_TYPE.NO_FIND 이다
+        StockMakeInf stock_CitySpcTag = new();    
+        stock_CitySpcTag.AddRange( GTF_CSV.csv_TagDefinePage.GetTagPart_Str( "TAG_TRIBE" ) );
         for( int i = 0 ; i < total_spc_city; i++ )
         {
             if( city_no_find.Count < 1 ) break;
-            if( Make_Global.G.stock_CitySpcTag.Count() < 1 ) break;
+            if( stock_CitySpcTag.Count() < 1 ) break;
 
             City city = city_no_find[0].Item1;
             city.city_find_type = CITY_FIND_TYPE.NO_FIND;
-            city.tag_SpcCity = Make_Global.G.stock_CitySpcTag.RandomPop_Str( GTF_Random.rd_make_common );
+            city.tag_SpcCity = stock_CitySpcTag.RandomPop_Str( GTF_Random.rd_make_common );
             city_no_find.RemoveAt(0);
         }
 
@@ -114,8 +118,9 @@ public class Make_City : MakeBase
         // 아이템 , 캐릭터 등의 배분
         // 루머 , 퀘스트 메이커에서 하자.
 
-
-
         MakingMain.NextMake();
     }
+
+    // 저장은 Make_WorldMap 에서 일괄적으로 한다.
+
 }

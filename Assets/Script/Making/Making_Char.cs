@@ -88,58 +88,6 @@ public class Making_Char
         bias_job.SetRandom_Init( rd_make , rd_inGame );
     }
 
-    // public CharBase Make_Player( int sc_stat = 0 , int add_skill = 0 , int sc_skill = 0 , Mng_X128SS rd = null )
-    // {
-    //     if( rd == null ) rd = bias_job.GetRandomClass();
-    //     return MakingChr( rd , bias_job.RandomTAG() , 1 , sc_stat , add_skill , sc_skill );
-    // }
-
-    // public CharBase Make_Enemy( int sc_stat = 0 , int add_skill = 0 , int sc_skill = 0 , Mng_X128SS rd = null )
-    // {
-    //     if( rd == null ) rd = bias_job.GetRandomClass();
-    //     return MakingChr( rd , bias_job.RandomTAG() , 2 , sc_stat , add_skill , sc_skill );
-    // }
-    
-    // // prop_type -> 0 : 방어 속성 안함 , 1 : 마법일 경우 마법 속성 따라감 , 2 : 랜덤(주로 적군들)
-    // static public CharBase MakingChr( Mng_X128SS rd , string tag , int chr_prop_type , int sc_stat , int add_skill , int sc_skill )
-    // {
-    //     // 기본 csv 
-    //     CSV_CharBaseStat csv = GTF_CSV.csv_Char_ALL.GetTag_Contain_Random( rd , tag );
-    //     CharBase charBase = CharBase.InstCharBase_CSV( csv , 1 , _ARMY_FORCE.Player );
-    //     // 스탯 보너스
-    //     charBase.charPrcValue.RandomStatBonus( rd , sc_stat , GTF_CSV.csv_Config.makeChar_statFix );
-    //     // 무작위 스킬 
-    //     for( int i = 0 ; i < add_skill ; i++ )
-    //     {
-    //         SkillBase skill = Skill_MAKE_NormalGrade.Make( tag , sc_skill , rd );
-    //         charBase.AddSkill_ADD( skill );
-    //     }
-    //     // 방어 마법 속성
-    //     switch( chr_prop_type )
-    //     {
-    //         case 0:break;
-    //         case 1:
-    //             {
-    //                 // 선택 케릭터의 웨폰 마스터리를 그대로 따라감 , 보통 마법사 계열 , 없으면 무시
-    //                 CSV_Skill csv_skill = csv.GetWeaponSkill();
-    //                 if( csv_skill != null )
-    //                 {
-    //                     CSV_MagicPropDefine csv_magic_prop = GTF_CSV.csv_MagicPropDefinePage.FindTag( csv_skill.TAG_MAGIC_PROP );
-    //                     charBase.magic_prop = csv_magic_prop;
-    //                 }
-    //             }
-    //             break;
-    //         case 2:
-    //             {
-    //                 // 아무거나 붙이기
-    //                 CSV_MagicPropDefine csv_magic_prop = GTF_CSV.csv_MagicPropDefinePage.GetRandom( rd );
-    //                 charBase.magic_prop = csv_magic_prop;
-    //             }
-    //             break;
-    //     }
-    //     return charBase;
-    // }
-
     // CSV_CharUniqueMake 에 의한 메이킹
     // 수치 보너스 , 일반 스킬 , 궁 스킬
     // 동급 대비 캐릭터 평가 : 수치 점수 + 추가 스킬 + 궁 개수 

@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+// 물리 스킬 금지
 public class StateSkill_Disable_CombatArts : StateSkillBase
 {
     public override List<string> Tag()
