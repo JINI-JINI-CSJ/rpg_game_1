@@ -2,9 +2,11 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 
+/// <summary>
+/// 고정 csv 캐릭터 만들기
+/// </summary>
 
 // 캐릭터 유니크 메이킹 점수 설정
-
 //``ID	이름	설명	클래스 등급	 ,수치 보너스 점수,	일반 스킬 개수,	궁극기 스킬 개수																			
 public class CSV_CharUniqueMake : SJ_CSV_BaseObj
 {

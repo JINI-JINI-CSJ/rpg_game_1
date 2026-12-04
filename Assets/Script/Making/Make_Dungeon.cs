@@ -94,7 +94,7 @@ public class Make_Dungeon : MakeBase
             DungeonInfo dungeonInfo = new DungeonInfo();
 
             // 도시 던전이면 스폿데이터는 없다.
-            dungeonInfo.ID = MakingMain.Make_UID( typeof(DungeonInfo) );
+            dungeonInfo.UID = MakingMain.Make_UID( typeof(DungeonInfo) );
             // 시드는 메이킹 시드
             dungeonInfo.randomSeed = GTF_Random.rd_make_common.NextUInt();
             // 도시 던전 레벨은 티어 랜덤 레벨

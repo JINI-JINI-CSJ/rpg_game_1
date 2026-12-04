@@ -67,6 +67,18 @@ public class SJ_UIDefaultShortMsg : MonoBehaviour
         G?.OnSetMsg( msg );
     }
 
+    static public void SetMsg_LANG( string part , string word = "" , int id = -1 )
+    {
+        if( id > -1 )
+        {
+            SetMsg( SJ_Language.Str( part , id ) );
+        }
+        else
+        {
+            SetMsg( SJ_Language.Str( part , word ) );
+        }
+    }
+
     virtual public void OnShortEnd()
     {
         tr_shortMsg.gameObject.SetActive(false);

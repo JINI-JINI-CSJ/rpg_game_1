@@ -29,8 +29,9 @@ public class _BIAS_MISSION : _BIAS_COMMON
 {
     CSV_ConteStory csv;
 
-    public override void OnSetRandom_Init()
+    public override void OnInitRandomMaker()
     {
+        base.OnInitRandomMaker();
         // csv장편 임무일경우
         if( csv != null )
         {

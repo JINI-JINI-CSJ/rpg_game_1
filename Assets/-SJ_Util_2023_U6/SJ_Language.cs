@@ -298,6 +298,36 @@ public class SJ_Language
 		return msgs;
 	}
 
+	// 자동 증가 아이디 체크해보기
+	// 시작 아이디 부터 최대치 까지 해본다.
+	static public int TestMax_STR_RangID( string part , int start_id = 1 )
+	{
+		int id = start_id;
+		while (true)
+		{
+			string msg = Str( part , id );
+			if( string.IsNullOrEmpty(msg) )
+			{
+				// 현재 id 가 없다. 1 빼기
+				--id;
+				break;
+			}
+		}
+		return id;
+	}
+
+	// 위 함수로 체크하고 목록으로 숫자 전부 받기
+	static public List<int> ListID_TestMax_STR_RangID( string part , int start_id = 1 )
+	{
+		List<int> ints = new();
+		int max = TestMax_STR_RangID( part , start_id );
+		for( int i = start_id ; i < max + 1 ; i++ )
+		{
+			ints.Add(i);
+		}
+		return ints;
+	}
+
 	static public META_DATA MetaData( string part  , int id  )
 	{
 		Dictionary<int , META_DATA> dic_sub = null;

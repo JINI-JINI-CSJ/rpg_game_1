@@ -1,6 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum RecipeITEMEff_TYPE
+{
+    None ,
+    Defense ,    // 회복 계열 , 버프 등도 가능
+    Offense ,    // 공격 계열 , 디버프도 가능
+}
+
+
 // 레시피
 // 소재 개수 
 // 최종 아이템 : 소모 아이템 , 장비 아이템?
@@ -109,7 +117,7 @@ public class Recipe
 
     public RecipeITEMEff_TYPE recipeITEM;
 
-    public Item_MatterMixture item_MatterMixture;
+    //public Item_MatterMixture item_MatterMixture;
 
     // 효과 , 아이템을 만들자.
     // 실제효과는 Item_MaterMixture 에서 하낟.
@@ -119,8 +127,12 @@ public class Recipe
         grade_recipe = _grade_recipe;
         materMixture = _materMixture;
         recipeITEM = _recipeITEM;
-        item_MatterMixture = new();
-        item_MatterMixture.MakeByRecipe( rd , this );
+        //item_MatterMixture = new();
+        //item_MatterMixture.MakeByRecipe( rd , this );
+
+        // 스킬 추가 효과 , 또는 레시피 전용 스킬 csv 에서 골라온다.
+        // 
+
     }
     
 }

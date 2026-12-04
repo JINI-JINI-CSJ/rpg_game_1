@@ -126,47 +126,77 @@ public class ItemBase
     virtual public void Action( BATTLE_SEL_GROUP sel_group ){}        
 
 
-    // static public void SaveItemBase( BinaryWriter bw , ItemBase item )
-    // {
-    //     if( item == null )
-    //     {
-    //         bw.Write( (byte)0 );
-    //         return;
-    //     }
-    //     System.Type type = item.GetType();
-    //     if( type == typeof( ItemBase ) )            bw.Write( (byte)1 );
-    //     if( type == typeof( Item_MatterMixture ) )  bw.Write( (byte)2 );
-    //     item.OnSave(bw);
-    // }
-    // static public ItemBase LoadItemBase( BinaryReader br )
-    // {
-    //     byte head = br.ReadByte();
-    //     if( head == 0 ) return null;
-    //     ItemBase item = null;
-    //     switch( head )
-    //     {
-    //         case 1: item = new ItemBase();break;
-    //         case 2: item = new Item_MatterMixture();break;
-    //     }
 
-    //     item.OnLoad(br);
-    //     return item;
-    // }
+    static public void SaveList( BinaryWriter bw , List<ItemBase> lt )
+    {
+        bw.Write( lt.Count );
+        foreach( var s in lt )
+        {
+            if( s.GetType() == typeof(ItemBase) ) bw.Write((byte)1);
+            //else if( s.GetType() == typeof(Item_MatterMixture) ) bw.Write((byte)2);
+            s.OnSave( bw );
+        }
+    }
 
-    
+    static public List<ItemBase> LoadList( BinaryReader br )
+    {
+        List<ItemBase> lt = new();
+        int c = br.ReadInt32();
+
+        for( int i = 0 ; i < c ; i++ )
+        {
+            ItemBase item = null;
+
+            byte bt = br.ReadByte();
+            switch( bt )
+            {
+                case 1: item = new ItemBase(); break;
+                //case 2: item = new Item_MatterMixture(); break;
+                default:
+                    {
+                        Debug.LogError( "ItemBase item bt : " + bt );
+                    }
+                    break;
+            }
+            item.OnLoad( br );
+            lt.Add(item);
+        }
+
+        return lt;
+    }
 
 
     // 장비아이템일 경우만 추가 정보
-    // 일반적으로는 csv 만 저장
-    public void OnSave( BinaryWriter bw )
+    // 일반적으로는 csv  저장 , 개수도 일단 저장
+    virtual public void OnSave( BinaryWriter bw )
     {
         bw.Write( csv.ID_int );
+        bw.Write( cur_count );
 
+        // UID 일단 저장
+        // 이후 있으면 추가 정보 , 없으면 저장 안함
+        bw.Write( UID );
+        if( UID > 0 )
+        {
+            bw.Write(LEVEL);
+            chrValue_ScoreFix.Save(bw);
+            skillBaseGroup.Save(bw);
+        }
     }
     
-    public void OnLoad( BinaryReader br )
+    virtual public void OnLoad( BinaryReader br )
     {
-        
+        int csv_id = br.ReadInt32();
+        csv = GTF_CSV.csv_ItemPage_ALL.Find_Int( csv_id ) as CSV_Item;
+        cur_count = br.ReadInt32();
+        UID = br.ReadUInt32();
+        if( UID > 0 )
+        {
+            SJ_ID_INT_Mng.G.AddInstObj( this , UID );
+            LEVEL = br.ReadInt32();
+            chrValue_ScoreFix.Load( br );
+            skillBaseGroup.Load(br);
+        }
     }
 }
 

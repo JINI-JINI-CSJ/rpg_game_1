@@ -116,18 +116,44 @@ public class SkillBase
     // 적군에  스킬 효과 
     virtual public void OnViewEffect_Enemy( GameObject go ){}
 
-    static  public void Save( BinaryWriter bw , SkillBase skill )
+    static  public void SaveList( BinaryWriter bw , List<SkillBase> skills )
     {
-        // 클래스 타입 , byte 
-        System.Type type = skill.GetType();
-        if( type == typeof( SkillBase ) )               bw.Write( (byte)1 );
-        if( type == typeof( Skill_EnemyStateAdd ) )     bw.Write( (byte)2 );
-        if( type == typeof( Skill_Make ) )              bw.Write( (byte)3 );
-        if( type == typeof( Skill_MakeNormal ) )        bw.Write( (byte)4 );
-        if( type == typeof( Skill_WeaponMastery ) )     bw.Write( (byte)5 );
+        bw.Write( skills.Count );
 
-        skill.OnSave( bw );
+        foreach( var s in skills )
+        {
+            // 클래스 타입 , byte 
+            System.Type type = s.GetType();
+            if( type == typeof( SkillBase ) )               bw.Write( (byte)1 );
+            if( type == typeof( Skill_EnemyStateAdd ) )     bw.Write( (byte)2 );
+            if( type == typeof( Skill_Make ) )              bw.Write( (byte)3 );
+            if( type == typeof( Skill_MakeNormal ) )        bw.Write( (byte)4 );
+            if( type == typeof( Skill_WeaponMastery ) )     bw.Write( (byte)5 );
+            s.OnSave( bw );            
+        }
     }
+
+    static public List<SkillBase> LoadList( BinaryReader br )
+    {
+        List<SkillBase> skills = new();
+        int c = br.ReadInt32();
+        for( int i = 0 ; i < c ; i++ )
+        {
+            byte bt_skill_type = br.ReadByte();
+            SkillBase skill = null;
+            switch( bt_skill_type )
+            {
+                case 1:skill = new SkillBase();break;
+                case 2:skill = new Skill_EnemyStateAdd();break;
+                case 3:skill = new Skill_Make();break;
+                case 4:skill = new Skill_MakeNormal();break;
+                case 5:skill = new Skill_WeaponMastery();break;
+            }
+            skill.OnLoad( br );            
+            skills.Add(skill);
+        }
+        return skills;
+    }    
 
     virtual public void OnSave( BinaryWriter bw )
     {
@@ -160,22 +186,7 @@ public class SkillBase
         }
     }
 
-    static public SkillBase Load( BinaryReader br )
-    {
-        byte bt_skill_type = br.ReadByte();
-        SkillBase skill = null;
-        switch( bt_skill_type )
-        {
-            case 1:skill = new SkillBase();break;
-            case 2:skill = new Skill_EnemyStateAdd();break;
-            case 3:skill = new Skill_Make();break;
-            case 4:skill = new Skill_MakeNormal();break;
-            case 5:skill = new Skill_WeaponMastery();break;
-        }
 
-        skill.OnLoad( br );
-        return skill;
-    }
 
     virtual public void OnLoad( BinaryReader br )
     {
@@ -215,18 +226,12 @@ public class SkillBaseGroup
 
     public void Save( BinaryWriter bw )
     {
-        bw.Write( skills.Count );
-        foreach( var s in skills )SkillBase.Save( bw , s );
+        SkillBase.SaveList( bw , skills );
     }    
 
     public void Load( BinaryReader br )
     {
-        int c = br.ReadInt32();
-        for( int i = 0 ; i < c; i++ )
-        {
-            SkillBase skill = SkillBase.Load( br );
-            skills.Add(skill);
-        }
+        skills = SkillBase.LoadList( br );
     }
 
 

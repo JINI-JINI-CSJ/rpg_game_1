@@ -13,11 +13,13 @@ public enum CITY_FIND_TYPE
     NO_FIND ,       // 힌트등이 없으면 알수 없음
 }
 
-public class City 
+public class City : GTF_Class_CoordSpot
 {
-    public uint ID;
+    public uint UID;
 
     public CityData cityData;
+
+    public int nameID; // 이름 csv 아이디
 
     // 이웃 발견가능이 디폴트
     // 처음부터 알려짐 , 완전 숨겨짐은 따로 계산한다.
@@ -34,10 +36,11 @@ public class City
     public List<CityPartBase> cityParts = new();
     // 의뢰
     public _BIAS_MISSION bias_mission = new();
+
+
     // 용병 : 직업 경향  , 마법경향 
     // 더 세부적이라면 각 직업들 가중치
-    //public Making_Char  making_Char;
-    public _BIAS_JOB bias_job = new();
+    //public _BIAS_JOB bias_job = new();
 
 
     // 도시 전용 퀘스트
@@ -45,62 +48,58 @@ public class City
     public List<MissionBase> mission_Unique = new();
     // 내장 던전 , 항상 있다.
     public DungeonInfo dungeonInfo;
-    // 모임 행사
-    public List<GatheringsBase> gatherings = new();
+    // 모임 행사 , 도시 파트로 대체
+    //public List<GatheringsBase> gatherings = new();
     // 상태
     public bool find_cur;
+
+    // 마지막에 체류한 턴
+    public int enterTurnLast;
 
     //======
     //캐쉬
     public int idx_world_data;  // 월드 매니저의 인덱스
 
-    public void Save(BinaryWriter bw)
+    override public void OnSet_UID( uint val ){UID = val;}
+    override public uint OnGet_UID(){ return UID; }
+
+    override public void OnSave(BinaryWriter bw)
     {
-        bw.Write( ID );
+        bw.Write( UID );
         Make_WorldMap.Save_CityData( bw , cityData );
+        bw.Write(nameID);
         bw.Write( (char)city_find_type ); // 1 바이트 char
 
         // 연결된 도시, 아이디만 기록
         bw.Write( cities_Neighbor.Count );
         foreach( var s in cities_Neighbor )
         {
-            bw.Write( s.ID );
+            bw.Write( s.UID );
         }
 
         bw.Write( tag_SpcCity );
 
         // 시설들
-        bw.Write( cityParts.Count );
-        foreach( var  s in cityParts )
-        {
-            s.OnSave( bw );
-        }
+        CityPartBase.SaveList( bw , cityParts );
 
         bias_mission.OnSave( bw );
-        bias_job.OnSave(bw);
+        //bias_job.OnSave(bw);
 
         // 미션
-        bw.Write(mission_Unique.Count);
-        foreach( var s in mission_Unique )
-        {
-            s.OnSave( bw );
-        }
+        MissionBase.SaveList( bw , mission_Unique );
 
         // 던전
         dungeonInfo.Save(bw);
 
-        // 행사 모임
-        bw.Write( gatherings.Count );
-        foreach( var s in gatherings )s.OnSave(bw);
-
         bw.Write(find_cur);
     }
 
-    public void Load( BinaryReader br )
+    override public void OnLoad( BinaryReader br )
     {
         int c = 0;
-        ID = br.ReadUInt32();
+        UID = br.ReadUInt32();
         cityData = Make_WorldMap.Load_CityData( br );
+        nameID = br.ReadInt32();
         city_find_type = (CITY_FIND_TYPE)br.ReadChar();
 
         // 연결된 도시 ID
@@ -112,10 +111,16 @@ public class City
 
         tag_SpcCity = br.ReadString();
 
-        // 시설들
-        c = br.ReadInt32();
-    }
+        cityParts = CityPartBase.LoadList(br);
 
+        bias_mission.OnLoad( br );
+        //bias_job.OnLoad(br);
+
+        mission_Unique = MissionBase.LoadList( br );
+        dungeonInfo.Load(br);
+
+        find_cur = br.ReadBoolean();
+    }
 
     
     public void AddNeighbor( City city ){cities_Neighbor.Add(city);}
@@ -131,14 +136,15 @@ public class City
         }
     }
 
-    public Vector2 GetPos()
-    {
-        return new Vector2( cityData.X , cityData.Y );
+
+    override public Vector2Int OnGetMapCoord()
+    { 
+        return new Vector2Int( cityData.X , cityData.Y );
     }
 
     public float DistSqCity( City city )
     {
-        Vector2 v = GetPos() - city.GetPos();
+        Vector2 v = OnGetMapCoord() - city.OnGetMapCoord();
         return v.sqrMagnitude;
     }
 
@@ -159,6 +165,27 @@ public class City
     public void CityTier_To_Level( ref int lv_s , ref int lv_e )
     {
         GTF_CSV.CityTier_To_Level( cityData.Tier , ref lv_s , ref lv_e );
+    }
+
+    public int CityTier_To_Level_Random( Mng_X128SS rd = null )
+    {
+        if( rd == null )rd = GTF_Random.rd_game;
+
+        int s = 0 , e = 0;
+        return rd.NextInt( s , e + 1 );
+    }
+
+    // 도시 등급 1~5
+    public int CityGrade()
+    {
+        return GTF_CSV.CityTier_To_Grade( cityData.Tier );
+    }
+
+    // 위의 반환값을 -1
+    // 0~4
+    public int CityGradeIndex()
+    {
+        return CityGrade() - 1;
     }
 
     public int RandomLevel_CityTire( Mng_X128SS rd )

@@ -23,20 +23,14 @@ public class _BIAS_COMMON
     public Mng_X128SS rd_init;
     public Mng_X128SS rd_random;
 
-    public void SetRandom_Init( Mng_X128SS _rd_make , Mng_X128SS _rd_inGame = null )
+    // 메이킹 무작위 함수 및 최초 세팅
+    virtual public void OnInitRandomMaker()
     {
-        rd_init = _rd_make;
-        rd_random = _rd_inGame;
-        if( rd_random == null ) rd_random = _rd_make;
-        OnSetRandom_Init();
+        // 일단 기본으로 세팅해놓자.
+        rd_init = GTF_Random.rd_make_common;
+        rd_random = GTF_Random.rd_game;
     }
 
-    public Mng_X128SS GetRandomClass()
-    {
-        return rd_random;
-    }
-
-    virtual public void OnSetRandom_Init(){}
 
     virtual public void AddObj( object obj , float min_per = 0.01f )
     {

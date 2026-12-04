@@ -532,7 +532,7 @@ public class DungeonLayerInfo_Group
 [System.Serializable]
 public class DungeonInfo
 {
-    public uint ID;
+    public uint UID;
     public DUNGEON_TYPE dUNGEON_TYPE;
     public SpotData spotData;
     public uint randomSeed = 12345;
@@ -564,7 +564,7 @@ public class DungeonInfo
 
     public void Save( BinaryWriter bw )
     {
-        bw.Write( ID );
+        bw.Write( UID );
         
     }
 

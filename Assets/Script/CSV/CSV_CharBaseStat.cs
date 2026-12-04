@@ -79,6 +79,16 @@ public class CSV_CharBaseStat : SJ_CSV_BaseObj
     {
         return SJ_Language.Str( "CHAR_DESC" , ID_int );
     }
+
+    public string GetPath_ImageIcon()
+    {
+        return "2D/CHAR/ICON/" + res;
+    }
+
+    public string GetPath_ImageFull()
+    {
+        return "2D/CHAR/FULL/" + res;
+    }
 }
 
 

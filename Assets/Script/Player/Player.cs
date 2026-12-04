@@ -11,6 +11,11 @@ public class Player
 
 
     static public int TURN_WORLD = 1;
+    static public int GOLD;
+
+
+    // 현재 도시
+    static public City city;
 
 
     static public void LoadUserFile()
@@ -42,5 +47,12 @@ public class Player
         return true;
     }
 
+    static public bool UseGold( int gold , bool only_check = false )
+    {
+        if( GOLD < gold ) return false;
+        if( only_check ) return true;
+        GOLD -= gold;
+        return true;
+    }
 
 }

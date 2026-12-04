@@ -133,11 +133,14 @@ public class SJ_PrcValue
             // 새로 추가
             add_int += s.add;
             fix_float += s.fix;
-
-            LastCal();
-            return true;
         }
-        return false;
+        else
+        {
+            // 없으면 새로 등록하면 된다.
+            Add_FIX_OBJ( _add , _fix , _ref_obj_id );
+        }
+        LastCal();
+        return true;
     }   
 
     // 객체아이디가 없으면 한번만 더하기

@@ -7,13 +7,13 @@ using UnityEngine;
 /// 무투회 , 인공던전 , 대항전 , 경매장 , 암시장 등등.
 /// 
 /// 도시 시설을 상속 받자.
+/// 일단 투자 기능은 없다.
 /// </summary>
 
 public class GatheringsBase : CityPartBase
 {
     // 전용 생성 랜덤
     public Mng_X128SS rd_self;
-    public City city;
     // 행사 주기 : 대기 턴 , 지속 턴
     public int waitTurn = 10;
     public int keepUpTurn = 1;
@@ -55,7 +55,7 @@ public class GatheringsBase : CityPartBase
         rd_self = new Mng_X128SS( random_seed );
         city = _city;
 
-        city.gatherings.Add( this );
+        city.cityParts.Add( this );
 
         Make_NotRegular_Turn();
 
@@ -96,8 +96,6 @@ public class GatheringsBase : CityPartBase
     }
     virtual public void OnMake(){}
 
-    virtual public void OnSave( BinaryWriter bw ){}
-    virtual public void OnLoad( BinaryReader br ){}
 
 
     // 행사 시작

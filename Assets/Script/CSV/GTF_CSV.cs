@@ -35,6 +35,8 @@ public class GTF_CSV : SJ_CSV_Mng
     static public CSV_OfficeUpgradePage     csv_OfficeUpgradePage = new();
     static public CSV_OfficeDepartmentPage  csv_OfficeDepartmentPage = new();
 
+    static public CSV_CityPartInvestPage    csv_CityPartInvestPage = new();
+
     public GTF_CSV()
     {
         url_Base        = "https://docs.google.com/spreadsheets/d/1rgsuacZzfhN3i95GJvW_8Wwy7QAzajXbk-FRrXjFEyE/gviz/tq?tqx=out:csv&sheet=";
@@ -57,13 +59,17 @@ public class GTF_CSV : SJ_CSV_Mng
         Add_CSVName( csv_ItemPage_Consume       , "아이템-소비"     , false );   
         Add_CSVName( csv_ItemPage_Equip         , "아이템-장비"     , false );   
         Add_CSVName( csv_ItemPage_Collect       , "아이템-수집재료" , false );
+        Add_CSVName( csv_CityPartInvestPage     , "도시시설투자효과" , false );
+
 
         // 사무실 
         //..
 
-        Add_CSVName( null      , "기본"     , false , true );   
-        Add_CSVName( null      , "대화컷신"  , false , true );   
+        Add_CSVName( null      , "기본"         , false , true );   
+        Add_CSVName( null      , "대화컷신"     , false , true );   
         Add_CSVName( null      , "아이템_스킬"  , false , true );   
+        Add_CSVName( null      , "지역특성"     , false , true ); 
+        Add_CSVName( null      , "도시이름"     , false , true ); 
     }
 
     public override void OnLoadAfter()
@@ -78,6 +84,50 @@ public class GTF_CSV : SJ_CSV_Mng
         csv_ItemPage_ALL.Add( csv_ItemPage_Equip );
         csv_ItemPage_ALL.Add( csv_ItemPage_Unique );
         csv_ItemPage_ALL.Add( csv_ItemPage_Collect );
+    }
+
+    // Mathf.Pow 계열 계산  , 제곱 인자 , 현재 값
+    // 최소 레벨값
+    static public int PowArgLevel( float pow , int start_val ,  int cur_val )
+    {
+        int lv = 0;
+        int lv_r = 0;
+        while( true )
+        {
+            int lv_val = start_val * (int)Mathf.Pow( pow, lv );
+            if( cur_val <= lv_val )
+            {
+                lv_r = lv;
+            }
+            else
+            {
+                return lv_r;
+            }
+            lv++;
+
+            // 제한
+            if( lv > 1000 )
+            {
+                Debug.LogError( "에러 !!: "  + pow + " : " + start_val + " : " + cur_val );
+                return 0;
+            }
+        }
+        return 0;
+    }
+
+    // 전체 공통 레벨 강함 배율
+    // 주요 레벨(10단위) , 보조 레벨(1단위)
+    static public float PowCommonLevel( int lv )
+    {
+        int main_lv = lv / csv_Config.grade_by_level_step;
+        int sub_lv = lv % csv_Config.grade_by_level_step;
+        return (main_lv * csv_Config.level_CommonPow_Main) + ( sub_lv * csv_Config.level_CommonPow_Sub );
+    }
+
+    // 공통 레벨 계산, 가격 
+    static public int PowCommonLevel_Price( int lv , int gold )
+    {
+        return (int)((PowCommonLevel(lv) * (float)gold) + gold);
     }
 
     // 전역 공통 수치 레벨링 계산
@@ -227,7 +277,7 @@ public class GTF_CSV : SJ_CSV_Mng
     }
 
     // 도시 등급 -> 강함 등급 
-    // 가장 작은 촌락 1 ~~~ 가장 큰 수도 5 
+    // 가장 작은 촌락 1 ------ 가장 큰 수도 5 
     // 촌락 : 1 등급 , 4
     // 소 : 2 , 3
     // 중 : 3 , 2
@@ -255,7 +305,5 @@ public class GTF_CSV : SJ_CSV_Mng
     {
         return 0;
     }
-
-
 
 }

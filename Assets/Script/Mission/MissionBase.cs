@@ -225,7 +225,16 @@ public class MissionBase
     virtual public void OnCreateMission(){}
     virtual public void OnAfterLoad(){}
 
-    static public void Save( BinaryWriter bw , MissionBase mission )
+    static public void SaveList( BinaryWriter bw , List<MissionBase> missions )
+    {
+        bw.Write( missions.Count );
+        foreach( var mission in missions )
+        {            
+            SaveClass( bw , mission );
+        }
+    }
+
+    static public void SaveClass(BinaryWriter bw , MissionBase mission )
     {
         System.Type type = mission.GetType();
         if( type == typeof(MissionBase) )                       bw.Write( (byte)1 );
@@ -238,10 +247,24 @@ public class MissionBase
         else if( type == typeof(Mission_GetItem) )              bw.Write( (byte)8 );
         else if( type == typeof(Mission_GetRumor) )             bw.Write( (byte)9 );
         else if( type == typeof(Mission_ManyBattle) )           bw.Write( (byte)10 );
-        mission.OnSave(bw);
+        mission.OnSave(bw); 
     }
 
-    static public MissionBase Load( BinaryReader br )
+    static public List<MissionBase> LoadList( BinaryReader br )
+    {
+        List<MissionBase> missions = new();
+        int c = br.ReadInt32();
+
+        for( int i=0; i < c ; i++ )
+        {
+            MissionBase mission = LoadClass(br);
+            missions.Add(mission);
+        }
+
+        return missions;
+    }
+
+    static public MissionBase LoadClass( BinaryReader br )
     {
         MissionBase mission = null;
         byte bt_type = br.ReadByte();
@@ -263,7 +286,7 @@ public class MissionBase
             Debug.LogError( " mission == null : " + bt_type );
             return null;
         }
-        mission.OnLoad( br );
+        mission.OnLoad( br );    
         return mission;
     }
 

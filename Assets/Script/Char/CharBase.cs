@@ -39,6 +39,9 @@ public class CharBase
     // 상태이상 , 각종 버프 디버프 등등
     public CldTagManager<StateSkillBase> tagStateObj = new();
 
+    // 용병일 경우 가격
+    public int price_Manpower;
+
     //===========================================
     // 현재 상태 , 인게임
     public CharPrcValue     charPrcValue = new();
@@ -80,6 +83,29 @@ public class CharBase
 
     //===========================================
     // 
+
+    static public void SaveList( BinaryWriter bw , List<CharBase> chars )
+    {
+        bw.Write( chars.Count );
+        foreach( var s in chars )
+        {
+            s.Save( bw );
+        }
+    }
+
+    static public List<CharBase> LoadList( BinaryReader br )
+    {
+        List<CharBase> chars = new();
+        int c = br.ReadInt32();
+        for( int i = 0 ; i < c ; i++ )
+        {
+            CharBase chr = new();
+            chr.Load( br );
+            chars.Add(chr);
+        }
+        return chars;
+    }
+
     public void Save( BinaryWriter bw )
     {
         // 기본 데이터

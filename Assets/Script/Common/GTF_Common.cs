@@ -22,6 +22,8 @@ public enum CHAR_STAT
     EVASION_RATE_P ,    // 물리 회피율
     ATK_M ,
     DEF_M , 
+
+    // 보류
     // 마법 명중 회피는 일단 제외 , 무조건 맞는다.
 
     MAX ,
@@ -170,6 +172,20 @@ public class COMMON_MAKE_ACT_DATA
 
 public class GTF_Common 
 {
+    // 목록에서 2개씩 가져오기 , 인덱스로 X 2 씩 계산한다.
+    static public void List2Index<T>( List<T> lt , int idx , ref T t1 , ref T t2 )
+    {
+        int start_idx = idx * 2;
+        if( lt.Count <= (start_idx+1) )
+        {
+            Debug.LogError( "lt.Count <= (start_idx+1) : " + lt.Count + " : " + idx );
+            return;
+        }
+        t1 = lt[ start_idx ];
+        t2 = lt[ start_idx+1 ];
+    }
+
+
     // 추가 점수 분배
     static public void MakeAddScore_ChrVal_EffSk( Mng_X128SS rd , int total , ref int sc_chrVal , ref int sc_effSk )
     {
@@ -211,28 +227,6 @@ public class GTF_Common
         // 먼저 CountNum_SelectTarget 실행
         int cnt_type = rd.NextInt(0,3);
         pow_ratio = PowRatio_SelectTarget(cnt_type);
-
-        // // 셀렉트 타입에 따라서..
-        // // 라인은 무조건 라인 선택
-        // if( def_atk == 0 )
-        // {
-        //     // 방어 , 아군
-        //     switch( cnt_type )
-        //     {
-        //         case 0: bat = BATTLE_ACTION_TARGET.One_Self_ALL;break;
-        //         case 1: bat = BATTLE_ACTION_TARGET.Line_Self_ALL;break;
-        //         case 2: bat = BATTLE_ACTION_TARGET.ALL_Self;break;
-        //     }
-        // }
-        // else if(def_atk == 1)
-        // {
-        //     switch( cnt_type )
-        //     {
-        //         case 0: bat = BATTLE_ACTION_TARGET.One_Opp_ALL;break;
-        //         case 1: bat = BATTLE_ACTION_TARGET.Line_Opp_ALL;break;
-        //         case 2: bat = BATTLE_ACTION_TARGET.ALL_Opp;break;
-        //     }
-        // }
 
         return cnt_type;
     }

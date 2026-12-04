@@ -16,7 +16,7 @@ public class _BIAS_ITEM : _BIAS_COMMON
     _BIAS_COMMON bias_armor=new();
     _BIAS_COMMON bias_acc=new();
 
-    public override void OnSetRandom_Init()
+    public override void OnInitRandomMaker()
     {
         AddObj( _EQUIP_CHR_PART.Weapon );
         AddObj( _EQUIP_CHR_PART.Armor );

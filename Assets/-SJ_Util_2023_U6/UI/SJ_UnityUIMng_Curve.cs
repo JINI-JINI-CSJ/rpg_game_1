@@ -50,33 +50,16 @@ public class SJ_UnityUIMng_Curve : MonoBehaviour
         
     }
 
-    static public GameObject  Open( string panel_name , SJ_COMMON.Func_VOID func_end = null )
+    static public GameObject  Open( string panel_name , SJ_COMMON.Func_VOID func_end = null , object arg = null )
     {
-        // if( G == null )
-        // {
-        //     Debug.LogError( "에러 : SJ_UnityUIMng_Curve == NULL " );
-        //     return null;            
-        // }
-        // if( string.IsNullOrEmpty( panel_name ) )
-        // {
-        //     Debug.LogError( "에러 : panel_name == null " );
-        //     return null;
-        // }
-        // Transform tr = G.transform.Find( panel_name );
-        // if( tr == null )
-        // {
-        //     Debug.LogError( "에러 : " + panel_name );
-        //     return null;
-        // }
-        // _STOCK_INF s = new();
-        // s.panel_name = panel_name;
-        // s.func = func_end;
-        // s.go_cur = tr.gameObject;
-
         _STOCK_INF st = MakeOpenStock( panel_name );
-
         G.funcSync.Add( G.OpenPrc , st );
-        return st.go_cur;
+
+        GameObject go = st.go_cur;
+
+        SJ_Unity.SendMsg( go , "OpenReady" , arg );
+
+        return go;
     }
 
     static public _STOCK_INF MakeOpenStock(string panel_name)
@@ -118,30 +101,6 @@ public class SJ_UnityUIMng_Curve : MonoBehaviour
     public void OpenPrc( object arg )
     {
         cur_stock = arg as _STOCK_INF;
-        // Transform tr = G.transform.Find( cur_stock.panel_name );
-        // if( tr == null )
-        // {
-        //     Debug.LogError( "에러 : " + cur_stock.panel_name );
-        //     return;
-        // }
-        // // 이미 열린건가?
-        // if( tr.gameObject.activeSelf )
-        // {
-        //     return;
-        // }
-        // tr.gameObject.SetActive(true);
-        // SJ_Curve_TransObjToggle transObjToggle_Panel = tr.GetComponentInChildren<SJ_Curve_TransObjToggle>();
-        // if( transObjToggle_Panel == null )
-        // {
-        //     Debug.LogError( "에러 : transObjToggle_Panel == null : " + cur_stock.panel_name );
-        //     return;
-        // }
-        // list_popup.Add( transObjToggle_Panel.gameObject );
-        // AlignBackBlack();
-        // transObjToggle_Panel.sJ_Curve.time = G.curve_default_time;
-        // tr.SetAsLastSibling();
-        // Debug.Log( "StartFunc_FWD : " +  cur_stock.panel_name);
-        // SJ_Unity.SendMsg( transObjToggle_Panel.gameObject , "OpenPopup_StartAni" );
 
         SJ_Curve_TransObjToggle transObjToggle_Panel = OpenPrc_CurStock();
         transObjToggle_Panel?.StartFunc_FWD( G.EndAni_PanelOpen );
