@@ -31,10 +31,12 @@ public class PanelPopup_ItemSkill : SJ_UIGridMove_PlayerInput
     // 아이템 
     static public void Open_Item( int useLobby,int useDungeon,int useBattle , SJ_COMMON.Func_Arg func_ok )
     {
-        List<_GRID_MOVE_DEFAULT_DATA> lt_grid = new();
-        foreach( var s in Player.inventory.GetItemUse( useLobby,useDungeon,useBattle ) ) _GRID_MOVE_DEFAULT_DATA.AddList( lt_grid , s.csv.GetName() , s );
-        GameObject go_panel = SJ_UnityUIMng_Curve.Open( "PanelPopup_ItemSkill" );
-        go_panel.GetComponent<PanelPopup_ItemSkill>().Listing_SetFunc_OK( lt_grid , func_ok );
+
+        // List<_GRID_MOVE_DEFAULT_DATA> lt_grid = new();
+        // foreach( var s in Player.inventory.GetItemUse( useLobby,useDungeon,useBattle ) ) _GRID_MOVE_DEFAULT_DATA.AddList( lt_grid , s.csv.GetName() , s );
+        // GameObject go_panel = SJ_UnityUIMng_Curve.Open( "PanelPopup_ItemSkill" );
+        // go_panel.GetComponent<PanelPopup_ItemSkill>().Listing_SetFunc_OK( lt_grid , func_ok );
+
     }
 
 

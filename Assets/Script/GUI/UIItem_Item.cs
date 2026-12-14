@@ -49,7 +49,10 @@ public class UIItem_Item : MonoBehaviour
 
     public void SetItemBase()
     {
-        if( text_Count != null )text_Count.gameObject.SetActive(true);
-        SJ_UnityUI_Util.TextString( text_Count , itemBase.cur_count.ToString() );
+        if( text_Count != null && itemBase.cur_count > 1 )
+        {
+            text_Count.gameObject.SetActive(true);
+            SJ_UnityUI_Util.TextString( text_Count , itemBase.cur_count.ToString() );            
+        }
     }
 }

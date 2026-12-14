@@ -5,6 +5,7 @@ using UnityEngine;
 /// 용병소
 /// 메뉴
 /// - 용병 모집
+/// - 용병 목록 갱신 ( 유료 , 아이템(모집서 , 소개서) 등 )
 /// - 투자
 /// 
 /// 투자 
@@ -122,8 +123,12 @@ public class CityPart_ManpowerPlacementAgency : CityPartBase
 
     public override void OnMenuInit(List<MENU_CMD> cMDs)
     {
-        // 용병 확인
+        // 용병 목록 보이기
         cMDs.Add( new MENU_CMD( 1 , "CITY_PART_Manpower" , "LIST_Manpower" ) );
+
+        // 용병 목록 갱신 (아이템 등등)
+        //cMDs.Add( new MENU_CMD( 2 , "CITY_PART_Manpower" , "UPDATE_LIST_Manpower" ) );
+        // 목록 창에서 한다.
     }
 
     public override void OnMenuSelect(MENU_CMD menu)
@@ -133,8 +138,15 @@ public class CityPart_ManpowerPlacementAgency : CityPartBase
             case 1:
                 {
                     // 용병창 열기
+                    SJ_UnityUIMng_Curve.Open( "PanelPopup_ManpowerInf" , null , chars );
                 }
                 break;
+            // case 2:
+            //     {
+            //         // 용병 목록 갱신 (아이템 등등)
+            //         // 목록 갱신 창 띄우기
+            //     }
+            //     break;
         }
     }
 }

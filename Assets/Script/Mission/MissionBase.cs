@@ -254,13 +254,11 @@ public class MissionBase
     {
         List<MissionBase> missions = new();
         int c = br.ReadInt32();
-
         for( int i=0; i < c ; i++ )
         {
             MissionBase mission = LoadClass(br);
             missions.Add(mission);
         }
-
         return missions;
     }
 

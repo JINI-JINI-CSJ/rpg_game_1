@@ -4,7 +4,9 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>
-/// 주인공이 장비 아이템 획득하면 UID 생성 저장
+/// 주인공이 장비 아이템 획득하면 UID 생성 저장 
+/// 그 전에는 딱히 uid 생성 안하기
+/// 
 /// </summary>
 public class ItemBase
 {

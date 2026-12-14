@@ -1,16 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-
+/// <summary>
+/// 캐릭터 정보
+/// </summary>
 public class UIItem_CharBase : MonoBehaviour
 {
     public Image image_Icon;
     public Image image_Full;
-
     public Text text_Name;
-    // 대략 개요 표시
-    public Text text_About;
-
+    public Text text_About;// 대략 개요 표시
     public Text text_Price;
 
     [System.Serializable]

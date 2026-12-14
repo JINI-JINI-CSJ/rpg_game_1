@@ -67,7 +67,7 @@ public class DungeonEnterLimit
 
     public bool Checkbox( BattleParty party )
     {
-        if( numChars < party.CountLiveALL() ) return false;
+        if( numChars < party.CountALL() ) return false;
         foreach( var s in party.GetALL() )
         {
             if( job_base != JOB_BASE.Common && s.Check_JOB_BASE( job_base ) == false ) return false;

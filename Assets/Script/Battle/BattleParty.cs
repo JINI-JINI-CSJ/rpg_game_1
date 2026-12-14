@@ -132,9 +132,21 @@ public class BattleParty
         return false;
     }
 
-    public int CountLiveALL()
+    public int CountALL(bool live = true)
     {
-        return GetALL().Count;
+        return GetALL(live).Count;
+    }
+
+    public int TotalAble()
+    {
+        return chars_Front.Length + chars_Back.Length;
+    }
+
+    public bool Check_FULL()
+    {
+        int cur = CountALL(false);
+        if( cur >= TotalAble() ) return true;
+        return false;
     }
 
     // 랜덤으로 전열 , 후열에서 1캐릭 선택

@@ -101,7 +101,7 @@ public class TileObj_ChestBox : SJ_TileCoordBase
         SJ_UIDefaultShortMsg.SetMsg( msg );
 
         // 
-        Player.inventory.Add( csv_ID );
+        //Player.inventory.Add( csv_ID );
     }
 
 }

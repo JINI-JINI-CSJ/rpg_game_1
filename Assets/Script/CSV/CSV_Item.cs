@@ -26,11 +26,17 @@ public enum _EQUIP_CHR_PART
     Acc_2 ,
     Acc_3 , 
     Acc_4 ,
-
     MAX ,
-
 }
 
+// 아이템 사용 가능
+public enum _ITEM_CONSUME_STATE
+{
+    None = 0,
+    useLobby = 1 ,
+    useDungeon = 2 ,
+    useBattle = 4 , 
+}
 
 public class CSV_Item : SJ_CSV_BaseObj
 {
@@ -48,10 +54,11 @@ public class CSV_Item : SJ_CSV_BaseObj
     public string class_name;
     public _EQUIP_CHR_PART eq_part;
     public int need_skill;
-
     public  CharPrcValue charPrcValue = new();
-
     public List<string> args;
+
+
+    public byte useStatFlag;
 
     public override void OnRead(SJ_CSV_BasePage _par, string[] _strs)
     {
@@ -73,6 +80,10 @@ public class CSV_Item : SJ_CSV_BaseObj
         need_skill = Next_Int();
         charPrcValue.ReadCSV( this );
         Remain_Data( args );
+
+        // if( useLobby == 1 )     useStatFlag = AddUseStateFLAG( useStatFlag, _ITEM_CONSUME_STATE.useLobby );
+        // if( useDungeon == 1 )   useStatFlag = AddUseStateFLAG( useStatFlag, _ITEM_CONSUME_STATE.useDungeon );
+        // if( useBattle == 1 )    useStatFlag = AddUseStateFLAG( useStatFlag, _ITEM_CONSUME_STATE.useBattle );
     }
 
     public string GetName()
@@ -83,6 +94,16 @@ public class CSV_Item : SJ_CSV_BaseObj
     {
         return SJ_Language.Str( "ITEM_DESC" , ID_int );
     }
+
+    // static public byte AddUseStateFLAG( byte flag , _ITEM_CONSUME_STATE state )
+    // {
+    //     return flag |= (byte)state;
+    // }
+
+    // static public int Check_UseStateFLAG( byte flag_src , byte flag_checker )
+    // {
+    //     return flag_src & flag_checker;
+    // }
 
     // 
     public bool UseCheckUSE_OR( int useLobby,int useDungeon,int useBattle )

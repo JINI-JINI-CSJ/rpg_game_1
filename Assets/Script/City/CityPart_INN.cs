@@ -19,7 +19,7 @@ public class CityPart_INN : CityPartBase
 
     public override void OnMenuInit(List<MENU_CMD> cMDs)
     {
-        price_cur = GTF_CSV.csv_Config.cityPart_INN_Price[ city.CityGradeIndex() ] * Player.battleParty.CountLiveALL();
+        price_cur = GTF_CSV.csv_Config.cityPart_INN_Price[ city.CityGradeIndex() ] * Player.battleParty.CountALL();
         // 쉬기
         MENU_CMD menu_1 = new MENU_CMD( 1 , "CITY_PART_INN" , "STAY" , -1 , " " + price_cur.ToString() + "G" );
         cMDs.Add( menu_1 );

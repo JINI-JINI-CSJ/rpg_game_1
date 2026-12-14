@@ -55,7 +55,8 @@ public class GatheringsBase : CityPartBase
         rd_self = new Mng_X128SS( random_seed );
         city = _city;
 
-        city.cityParts.Add( this );
+        //city.cityParts.Add( this );
+        city.partGroup.AddCityPart( this );
 
         Make_NotRegular_Turn();
 
@@ -94,9 +95,7 @@ public class GatheringsBase : CityPartBase
             }              
         }  
     }
-    virtual public void OnMake(){}
-
-
+    //virtual public void OnMake(){}
 
     // 행사 시작
     virtual public void OnStartTurn(){}

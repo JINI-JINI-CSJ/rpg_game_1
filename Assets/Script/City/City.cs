@@ -33,15 +33,12 @@ public class City : GTF_Class_CoordSpot
     public string tag_SpcCity;      
 
     // 도시 규모에 따른 시설들
-    public List<CityPartBase> cityParts = new();
+    //public List<CityPartBase> cityParts = new();
+    public CityPartGroup partGroup = new();
+    
+
     // 의뢰
     public _BIAS_MISSION bias_mission = new();
-
-
-    // 용병 : 직업 경향  , 마법경향 
-    // 더 세부적이라면 각 직업들 가중치
-    //public _BIAS_JOB bias_job = new();
-
 
     // 도시 전용 퀘스트
     // 인물 , 아이템 등등 보상
@@ -80,7 +77,8 @@ public class City : GTF_Class_CoordSpot
         bw.Write( tag_SpcCity );
 
         // 시설들
-        CityPartBase.SaveList( bw , cityParts );
+        //CityPartBase.SaveList( bw , cityParts );
+        partGroup.Save(bw);
 
         bias_mission.OnSave( bw );
         //bias_job.OnSave(bw);
@@ -111,7 +109,8 @@ public class City : GTF_Class_CoordSpot
 
         tag_SpcCity = br.ReadString();
 
-        cityParts = CityPartBase.LoadList(br);
+        //cityParts = CityPartBase.LoadList(br);
+        partGroup.Load(br);
 
         bias_mission.OnLoad( br );
         //bias_job.OnLoad(br);
