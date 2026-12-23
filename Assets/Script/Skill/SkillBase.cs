@@ -40,6 +40,25 @@ public class SkillBase
     //
     public CharBase cur_charHave;
 
+    virtual public SkillBase OnInstClass()
+    {
+        return new SkillBase();
+    }
+
+    public SkillBase Copy()
+    {
+        SkillBase s = OnInstClass();
+        s.LEVEL = LEVEL;
+        s.csv = csv;
+        if( make_data != null )s.make_data = make_data.Copy();
+        s.ULTIMATE = ULTIMATE;
+        s.useAble_ULTIMATE = useAble_ULTIMATE;
+        OnCopy(s);
+        return s;
+    }
+
+    public void OnCopy( SkillBase s ){}
+
     static public SkillBase InstSkill( int csv_id , int level = 1 )
     {
         CSV_Skill csv = GTF_CSV.csv_SkillPage_ALL.Find_Int( csv_id , true ) as CSV_Skill;
@@ -115,6 +134,9 @@ public class SkillBase
     virtual public void OnViewEffect_Player( GameObject go ){}
     // 적군에  스킬 효과 
     virtual public void OnViewEffect_Enemy( GameObject go ){}
+
+    // 
+    virtual public void OnUse(string msg ){}
 
     static  public void SaveList( BinaryWriter bw , List<SkillBase> skills )
     {
@@ -209,6 +231,15 @@ public class SkillBaseGroup
 {
     public List<SkillBase> skills = new();
 
+    public void Copy( SkillBaseGroup group_src )
+    {
+        skills.Clear();
+        foreach( var s in group_src.skills )
+        {
+            skills.Add( s.Copy() );
+        }
+    }
+
     public bool AddCSV( CSV_Skill csv )
     {
         SkillBase skill = skills.Find( x=> x.csv.ID_int == csv.ID_int);
@@ -238,21 +269,41 @@ public class SkillBaseGroup
     // 메이킹용 추가 스킬들
     // 추가 효과 스킬들 태그로 한다. 
     // 여러개를 동시에 할수 있다. pop 액션으로 한다.
-    public void RandomAddEffSkill( Mng_X128SS rd , int total , int good_bad )
+    public void RandomAddEffSkill( Mng_X128SS rd , int total , int good_bad , _BIAS_EQ_ITEM_EFF_ADD bias_eq_item_eff = null )
     {
         if( total < 1 ) return;
-        string tag = "ADD_EFF_GOOD";
-        if( good_bad == -1 ) tag = "ADD_EFF_BAD";
+        string tag = GTF_Define.EQ_ITEM_ADD_EFF_GOOD;
+        if( good_bad == -1 ) tag = GTF_Define.EQ_ITEM_ADD_EFF_BAD;
         List<CSV_Skill> cSV_Skills = GTF_CSV.csv_SkillPage_ADD_EFF.GetTag_Contain( tag );
         for( int i = 0 ; i < total ; i++ )
         {
-            if( cSV_Skills.Count < 1 )
+            CSV_Skill csv = null;
+            if( bias_eq_item_eff == null )
             {
-                Debug.LogError( "추가 이펙트 태그 부족!!! : " + tag + " : " + total );
-                return;
+                if( cSV_Skills.Count < 1 )
+                {
+                    Debug.LogError( "추가 이펙트 태그 부족!!! : " + tag + " : " + total );
+                    return;
+                }
+                csv = rd.RandomList( cSV_Skills , true );
             }
-            CSV_Skill csv = rd.RandomList( cSV_Skills , true );
+            else
+            {
+                if( bias_eq_item_eff.Count() < 1 )
+                {
+                    Debug.LogError( "추가 이펙트 태그 부족!!! : " + tag + " : " + total );
+                    return;
+                }
+                csv = bias_eq_item_eff.Random_CSV();
+                // 중복 안되게 제외한다.
+                bias_eq_item_eff.RemoveObj( csv );
+            }
             AddCSV(csv);
         }
+    }
+
+    public void Use(string msg )
+    {
+        foreach( var s in skills ) s.OnUse(msg);
     }
 }

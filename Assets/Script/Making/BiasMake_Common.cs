@@ -23,6 +23,23 @@ public class _BIAS_COMMON
     public Mng_X128SS rd_init;
     public Mng_X128SS rd_random;
 
+    public _BIAS_COMMON Copy( System.Type type )
+    {
+        _BIAS_COMMON bias_copy = SJ_CSharpUtil.NewClass_Type( type ) as _BIAS_COMMON;
+
+        bias_copy.rd_init = rd_init;
+        bias_copy.rd_random = rd_random;
+        bias_copy.objs.AddRange( objs );
+        OnCopy(bias_copy);
+        return bias_copy;
+    }
+    virtual public void OnCopy( _BIAS_COMMON bias_copy ){}
+
+    public int Count()
+    {
+        return objs.Count;
+    }
+
     // 메이킹 무작위 함수 및 최초 세팅
     virtual public void OnInitRandomMaker()
     {
@@ -48,6 +65,24 @@ public class _BIAS_COMMON
             rd_random.Step_Add( s.per , s.obj );
         }
         return rd_random.Step_Random();
+    }
+
+    // 이미 등록된것 제외
+    public void RemoveObj( object obj )
+    {
+        OBJ_PER_VAL s_val = null;
+        foreach( var s in objs )
+        {
+            if( s.obj == obj )
+            {
+                s_val = s;
+                break;
+            }
+        }
+        if( s_val != null )
+        {
+            objs.Remove( s_val );
+        }
     }
 
     virtual public void OnSave( BinaryWriter bw ){}

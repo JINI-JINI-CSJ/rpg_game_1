@@ -21,6 +21,8 @@ public class City : GTF_Class_CoordSpot
 
     public int nameID; // 이름 csv 아이디
 
+    public int grade;   // 등급 , 일단 미리 정의된 도시 규모 , 그 이상은 숨김 도시 등등
+
     // 이웃 발견가능이 디폴트
     // 처음부터 알려짐 , 완전 숨겨짐은 따로 계산한다.
     public CITY_FIND_TYPE city_find_type = CITY_FIND_TYPE.FIND_NEAR;
@@ -33,25 +35,20 @@ public class City : GTF_Class_CoordSpot
     public string tag_SpcCity;      
 
     // 도시 규모에 따른 시설들
-    //public List<CityPartBase> cityParts = new();
     public CityPartGroup partGroup = new();
     
 
-    // 의뢰
-    public _BIAS_MISSION bias_mission = new();
-
-    // 도시 전용 퀘스트
-    // 인물 , 아이템 등등 보상
-    public List<MissionBase> mission_Unique = new();
     // 내장 던전 , 항상 있다.
     public DungeonInfo dungeonInfo;
-    // 모임 행사 , 도시 파트로 대체
-    //public List<GatheringsBase> gatherings = new();
+
     // 상태
     public bool find_cur;
 
     // 마지막에 체류한 턴
     public int enterTurnLast;
+
+    // 현재 친밀도
+    public int friendly;
 
     //======
     //캐쉬
@@ -73,22 +70,11 @@ public class City : GTF_Class_CoordSpot
         {
             bw.Write( s.UID );
         }
-
         bw.Write( tag_SpcCity );
-
         // 시설들
-        //CityPartBase.SaveList( bw , cityParts );
         partGroup.Save(bw);
-
-        bias_mission.OnSave( bw );
-        //bias_job.OnSave(bw);
-
-        // 미션
-        MissionBase.SaveList( bw , mission_Unique );
-
         // 던전
         dungeonInfo.Save(bw);
-
         bw.Write(find_cur);
     }
 
@@ -108,16 +94,8 @@ public class City : GTF_Class_CoordSpot
         }
 
         tag_SpcCity = br.ReadString();
-
-        //cityParts = CityPartBase.LoadList(br);
         partGroup.Load(br);
-
-        bias_mission.OnLoad( br );
-        //bias_job.OnLoad(br);
-
-        mission_Unique = MissionBase.LoadList( br );
         dungeonInfo.Load(br);
-
         find_cur = br.ReadBoolean();
     }
 
@@ -175,7 +153,7 @@ public class City : GTF_Class_CoordSpot
     }
 
     // 도시 등급 1~5
-    public int CityGrade()
+    public int CityTierToGrade()
     {
         return GTF_CSV.CityTier_To_Grade( cityData.Tier );
     }
@@ -184,7 +162,12 @@ public class City : GTF_Class_CoordSpot
     // 0~4
     public int CityGradeIndex()
     {
-        return CityGrade() - 1;
+        return CityTierToGrade() - 1;
+    }
+
+    public int CityGradeMake()
+    {
+        return grade;
     }
 
     public int RandomLevel_CityTire( Mng_X128SS rd )

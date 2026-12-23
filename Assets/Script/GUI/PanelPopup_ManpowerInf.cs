@@ -30,6 +30,8 @@ public class PanelPopup_ManpowerInf : MonoBehaviour
 
     public void OnBuy()
     {
+        PlayerOffice_ManpowerAgency office_ManpowerAgency = (PlayerOffice_ManpowerAgency)Player.office.Get( typeof(PlayerOffice_ManpowerAgency));
+
         // 비용 확인
         if( Player.UseGold( charBase.price_Manpower , true ) == false )
         {
@@ -39,7 +41,7 @@ public class PanelPopup_ManpowerInf : MonoBehaviour
 
         // 파티 및 대기소 , 고용 가능 확인
         if( Player.battleParty.Check_FULL() && 
-            Player.office.manpowerAgency.Check_FULL())
+            office_ManpowerAgency.Check_FULL())
         {
             SJ_UIDefaultShortMsg.SetMsg_LANG( "CITY_PART_Manpower" , "DISABLE_RECRUIT" ); 
             return;
@@ -58,16 +60,18 @@ public class PanelPopup_ManpowerInf : MonoBehaviour
 
         CharBase charBase_copy = charBase.Copy();
 
+        PlayerOffice_ManpowerAgency office_ManpowerAgency = (PlayerOffice_ManpowerAgency)Player.office.Get( typeof(PlayerOffice_ManpowerAgency));
+
         if( Player.battleParty.Check_FULL() == false )
         {
             // 파티에 넣기
             Player.battleParty.Add( charBase_copy );
             SJ_UIDefaultShortMsg.SetMsg_LANG( "CITY_PART_Manpower" , "JOIN_PARTY" ); 
         }
-        else if( Player.office.manpowerAgency.Check_FULL() == false )
+        else if( office_ManpowerAgency.Check_FULL() == false )
         {
             // 대기소로 가기
-            Player.office.manpowerAgency.AddChar( charBase_copy );
+            office_ManpowerAgency.AddChar( charBase_copy );
             SJ_UIDefaultShortMsg.SetMsg_LANG( "CITY_PART_Manpower" , "ADD_MANPOWER" ); 
         }
         else

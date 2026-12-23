@@ -4,137 +4,10 @@ using UnityEngine;
 public enum RecipeITEMEff_TYPE
 {
     None ,
-    Defense ,    // 회복 계열 , 버프 등도 가능
-    Offense ,    // 공격 계열 , 디버프도 가능
-}
+    Defense_Recipe ,    // 회복 계열 , 버프 등도 가능
+    Offense_Recipe ,    // 공격 계열 , 디버프도 가능
 
-
-// 레시피
-// 소재 개수 
-// 최종 아이템 : 소모 아이템 , 장비 아이템?
-// 일단 회복 , 공격 아이템으로만 하자.
-public class Recipe
-{
-
-    // 재료 클래스   
-    public class MatterMixture
-    {
-        public class PairMatter
-        {
-            public int num;
-            public CSV_Item csv_obj; // csv 객체를 넣는다.
-            public override int GetHashCode()
-            {
-                return num.GetHashCode() + csv_obj.GetHashCode();
-            }
-
-            public override bool Equals(object obj)
-            {
-                PairMatter o = obj as PairMatter;
-                return o != null && (o.num == this.num || o.csv_obj == this.csv_obj); 
-            } 
-
-            public string TagEq()
-            {
-                return csv_obj.ID_int.ToString() + "_" + num.ToString() + "-";
-            }
-
-            public int ScoreMatter()
-            {
-                return csv_obj.matter_grade * GTF_CSV.csv_Config.making_recipe_matter_grade_score * num;
-            }
-        }
-
-        public List<PairMatter> pairMaters = new();
-        bool hashCode_have = false;
-        int hashCode = 0;
-
-        public override int GetHashCode()
-        {
-            if( hashCode_have == false )
-            {
-                hashCode_have = true;
-                hashCode = 0;
-                foreach( var s in pairMaters )hashCode += s.GetHashCode();
-            }
-            return hashCode;
-        }
-
-    
-        public string tag_eq = "";
-
-        public string MakeTagEq()
-        {
-            if( string.IsNullOrEmpty(tag_eq) )
-            {
-                foreach( var s in pairMaters ) tag_eq += s.TagEq();
-            }
-            return tag_eq;
-        }
-
-        public override bool Equals(object obj)
-        {
-            MatterMixture o = obj as MatterMixture;
-            if( MakeTagEq() == o.MakeTagEq() ) return true;
-            return false;
-        }
-
-
-        public void AddCSV_RandomNum( Mng_X128SS rd , CSV_Item csv , int max_num )
-        {
-            PairMatter s = new();
-            s.csv_obj = csv;
-            s.num = rd.NextInt( 1 , max_num );
-            pairMaters.Add(s);
-        }
-
-        // 점수계산
-        // 전체 레시피 점수 범위
-        // 최소 : 최소 등급재료 2개의 1씩
-        // 최대 : 최대 등급재료 2개의 최대개수 (5)
-        // 등급 재료 점수 : 등급당 n 점수 , 좀 크게 잡는다.
-
-        public int TotalMatterScore()
-        {
-            int t = 0;
-            foreach( var s in pairMaters ) t += s.ScoreMatter();
-            return t;
-        }
-
-        public float TotalMatterScore_Ratio()
-        {
-            return (float)TotalMatterScore() / (float)GTF_CSV.csv_Config.MaxRecipeMatterScore();
-        }
-    }
-
-    public uint ID;
-
-    // 레시피 등급
-    public int grade_recipe;
-
-    // 재료들
-    public MatterMixture materMixture;
-
-    public RecipeITEMEff_TYPE recipeITEM;
-
-    //public Item_MatterMixture item_MatterMixture;
-
-    // 효과 , 아이템을 만들자.
-    // 실제효과는 Item_MaterMixture 에서 하낟.
-    public void MakeItem( Mng_X128SS rd , int _grade_recipe , uint id , MatterMixture _materMixture , RecipeITEMEff_TYPE _recipeITEM )
-    {
-        ID = id;
-        grade_recipe = _grade_recipe;
-        materMixture = _materMixture;
-        recipeITEM = _recipeITEM;
-        //item_MatterMixture = new();
-        //item_MatterMixture.MakeByRecipe( rd , this );
-
-        // 스킬 추가 효과 , 또는 레시피 전용 스킬 csv 에서 골라온다.
-        // 
-
-    }
-    
+    // 기타 좀 더 확장하거나 세부 가능
 }
 
 
@@ -145,10 +18,17 @@ public class RecipeGroupMng
 
     // 레시피 재료 태그 , 레시피
     // 주인공의 레시피는 주인공 클래스에 있다.
-    static public Dictionary<string , Recipe> dic_Recipe = new();
+    static public Dictionary<string , Item_Recipe> dic_Recipe = new();
 
     // 등급별로 분류
-    static public Dictionary<int , List<Recipe>> dic_grade_Recipe = new();
+    static public Dictionary<int , List<Item_Recipe>> dic_grade_Recipe = new();
+
+    // RecipeITEMEff_TYPE 으로 분류 
+    static public Dictionary<RecipeITEMEff_TYPE , List<Item_Recipe>> dic_RecipeITEMEff_TYPE = new();
+
+    // 위 복사본 , 메이킹때 분배용이다.
+    static public Dictionary<RecipeITEMEff_TYPE , List<Item_Recipe>> dic_RecipeITEMEff_TYPE_Pop = new();
+
 
     // 모든 레시피 만들기
     // 현재 수집아이템 희소등급 기준으로 만들기
@@ -165,8 +45,8 @@ public class RecipeGroupMng
     static public void Make()
     {
         // 음식 , 소모 아이템 2파트 만든다.
-        MakePart( RecipeITEMEff_TYPE.Defense );
-        MakePart( RecipeITEMEff_TYPE.Offense );
+        MakePart( RecipeITEMEff_TYPE.Defense_Recipe );
+        MakePart( RecipeITEMEff_TYPE.Offense_Recipe );
     }
 
     // 0   1   2   3
@@ -181,7 +61,7 @@ public class RecipeGroupMng
     {
         Dictionary<int,List<CSV_Item>> dic_matter = null;
 
-        if( recipeITEM == RecipeITEMEff_TYPE.Defense )
+        if( recipeITEM == RecipeITEMEff_TYPE.Defense_Recipe )
         {
             dic_matter = Make_ItemUnique.G.dic_grade_Items_MATTER_COOKING;
         }
@@ -201,7 +81,7 @@ public class RecipeGroupMng
         // 마지막 등급은 1개 빼기 , 반등급 위가 없게.
         for( int i = 0 ; i < total_RecipeGrade  ; i++ )
         {
-            Recipe.MatterMixture materMixture = new();
+            Item_Recipe.MatterMixture materMixture = new();
 
             int cur_grade_matter = i / MATTER_GRADE_TO_RECIPE_GRADE;
             int next_grade_matter = cur_grade_matter+1;
@@ -239,20 +119,37 @@ public class RecipeGroupMng
                     continue;
                 }
 
-                Recipe recipe = new();
-                recipe.MakeItem( GTF_Random.rd_make_common , i , MakingMain.Make_UID( typeof(Recipe) ) , materMixture , recipeITEM );
+                Item_Recipe recipe = new();
+                recipe.MakeItem( GTF_Random.rd_make_common , i , MakingMain.Make_UID( typeof(Item_Recipe) ) , materMixture , recipeITEM );
 
                 // 유니크 태그로 정리
                 dic_Recipe[materMixture.MakeTagEq()] = recipe;
 
                 // 등급별로 정리
-                List<Recipe> grade_recipes = null;
+                List<Item_Recipe> grade_recipes = null;
                 if( dic_grade_Recipe.TryGetValue( i , out grade_recipes ) == false )
                 {
                     grade_recipes = new();
                     dic_grade_Recipe[i] = grade_recipes;
                 }
                 grade_recipes.Add( recipe );
+
+                // 타입별로 정리
+                List<Item_Recipe> type_recipes = null;
+                if( dic_RecipeITEMEff_TYPE.TryGetValue( recipeITEM , out type_recipes ) == false )
+                {
+                    type_recipes = new();
+                    dic_RecipeITEMEff_TYPE[recipeITEM] = type_recipes;
+                }
+                type_recipes.Add( recipe );
+
+                // 위 복사본
+                foreach( var s in dic_RecipeITEMEff_TYPE )
+                {
+                    type_recipes = new();
+                    type_recipes.AddRange( s.Value );
+                    dic_RecipeITEMEff_TYPE_Pop[ s.Key ] = type_recipes;
+                }
             }
         }
     }

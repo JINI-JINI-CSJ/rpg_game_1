@@ -73,7 +73,7 @@ public class CityPart_ManpowerPlacementAgency : CityPartBase
         string tag_job = bias_job.RandomTAG();
 
         // csv 확률표
-        CSV_PercentInf csv_per = GTF_CSV.csv_PercentInfPage.Find_Str( "CityPart_Manpower_Bonus_" + city.CityGrade() ) as CSV_PercentInf;
+        CSV_PercentInf csv_per = GTF_CSV.csv_PercentInfPage.Find_Str( "CityPart_Manpower_Bonus_" + city.CityTierToGrade() ) as CSV_PercentInf;
         if( csv_per == null )
         {
             Debug.LogError( "MakeManpower : csv_per == null " );

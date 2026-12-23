@@ -9,6 +9,7 @@ public enum _ITEM_TYPE
     None = 0 ,
     Consume ,       // 소비품
     Equip ,         // 장비품
+    Recipe ,        // 레시피
     Collections ,   // 수집
     Unique ,        // 유니크 이벤트 등등
 }
@@ -22,10 +23,10 @@ public enum _EQUIP_CHR_PART
     // 일단 간단하게 , 무기 , 방어구 , 악세 1234
     Weapon , 
     Armor , 
-    Acc_1 , 
-    Acc_2 ,
-    Acc_3 , 
-    Acc_4 ,
+    Acc_Neck ,      // 목걸이
+    Acc_Bracelet ,      
+    Acc_Ring_1 , 
+    Acc_Ring_2 ,
     MAX ,
 }
 
@@ -80,10 +81,6 @@ public class CSV_Item : SJ_CSV_BaseObj
         need_skill = Next_Int();
         charPrcValue.ReadCSV( this );
         Remain_Data( args );
-
-        // if( useLobby == 1 )     useStatFlag = AddUseStateFLAG( useStatFlag, _ITEM_CONSUME_STATE.useLobby );
-        // if( useDungeon == 1 )   useStatFlag = AddUseStateFLAG( useStatFlag, _ITEM_CONSUME_STATE.useDungeon );
-        // if( useBattle == 1 )    useStatFlag = AddUseStateFLAG( useStatFlag, _ITEM_CONSUME_STATE.useBattle );
     }
 
     public string GetName()
@@ -95,16 +92,6 @@ public class CSV_Item : SJ_CSV_BaseObj
         return SJ_Language.Str( "ITEM_DESC" , ID_int );
     }
 
-    // static public byte AddUseStateFLAG( byte flag , _ITEM_CONSUME_STATE state )
-    // {
-    //     return flag |= (byte)state;
-    // }
-
-    // static public int Check_UseStateFLAG( byte flag_src , byte flag_checker )
-    // {
-    //     return flag_src & flag_checker;
-    // }
-
     // 
     public bool UseCheckUSE_OR( int useLobby,int useDungeon,int useBattle )
     {
@@ -113,6 +100,7 @@ public class CSV_Item : SJ_CSV_BaseObj
     }
 
     // 월드 메이킹 때 설정한 등급
+    // 월드 메이킹 저장할때 같이 저장 
     public int matter_grade = -1;
 
     public int ScoreMatter()

@@ -91,6 +91,7 @@ public class Make_ItemUnique : MakeBase
         // 일단 [전설] -> [신화] -> [이경] 정도로 하자.
         // 각 등급당 개수는 전역으로 정하자.
 
+        
         for( int i = 0 ; i < GTF_CSV.csv_Config.max_grade; i++ )
         {
             int num = GTF_CSV.csv_Config.GetMaking_unique_item_grade_num( i );
@@ -156,7 +157,7 @@ public class Make_ItemUnique : MakeBase
             {
                 if( num_prc <= item_grade_num[grade] )
                 {
-                    csv.matter_grade = grade;
+                    csv.matter_grade = grade + 1;// 실제 등급은 1 부터 시작
 
                     Dictionary<int,List<CSV_Item>> dic_grade = null;
                     if( csv.tag.Contains( "MATTER_COOKING" ) )  dic_grade = dic_grade_Items_MATTER_COOKING;
@@ -175,32 +176,32 @@ public class Make_ItemUnique : MakeBase
         }
     }
 
-
-
-    public CSV_Item _Get_CollectItem( Mng_X128SS rd )
+    // 재료 아이템 가격
+    static public int Price_ItemMatter( int grade )
     {
-        //return rd.RandomList( csv_Items_Collect , true );
-        return null;
+        return (int)GTF_CSV.Pow( GTF_CSV.csv_Config.making_recipe_matter_price , grade , GTF_CSV.csv_Config.making_recipe_matter_price_arg );
     }
 
-    static public CSV_Item Get_CollectItem( Mng_X128SS rd ){return G._Get_CollectItem( rd );}
 
+    // public CSV_Item _Get_CollectItem( Mng_X128SS rd )
+    // {
+    //     //return rd.RandomList( csv_Items_Collect , true );
+    //     return null;
+    // }
+    //static public CSV_Item Get_CollectItem( Mng_X128SS rd ){return G._Get_CollectItem( rd );}
     // // 정의된 소모품 , 장비품만 가져온다.
     // // 수집품은 따로한다.
     // static public CSV_Item GetItemCSV_( Mng_X128SS rd , int lv , EnemyRarityGrade rarityGrade , _ITEM_TYPE tYPE , string tag = "" )
     // {
-        
     //     switch( tYPE )
     //     {
     //         // 소모품 장비품은 기본 csv 에서 가져온다.
     //         case _ITEM_TYPE.Consume:
     //         case _ITEM_TYPE.Equip:
     //             {
-                    
     //             }
     //             break;
     //     }
-
     //     return null;
     // }
 }

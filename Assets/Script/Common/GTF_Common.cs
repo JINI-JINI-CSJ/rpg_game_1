@@ -88,6 +88,20 @@ public class COMMON_MAKE_ACT_DATA
 
     //=======================
 
+    public COMMON_MAKE_ACT_DATA Copy()
+    {
+        COMMON_MAKE_ACT_DATA s = new();
+        s.RANDOM_CNT_TYPE = RANDOM_CNT_TYPE;
+        s.CSV_ID = CSV_ID;
+        s.DEF_ATK_TYPE = DEF_ATK_TYPE;
+        s.SCORE_POW_RATIO = SCORE_POW_RATIO;
+        s.SCORE_ADD_SKILL = SCORE_ADD_SKILL;
+        s.SCORE_MP = SCORE_MP;
+
+        s.CSV_ID_SKILL_EFF.AddRange( CSV_ID_SKILL_EFF );
+        return s;
+    }
+
     // 점수 세팅 및 랜덤 추가 스킬
     public void SetScore_RandomAddEff( Mng_X128SS rd , int score_pow_ratio , int score_add_skill , int score_mp , string tag_add_eff )
     {

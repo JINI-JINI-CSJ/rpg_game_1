@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Video;
 
@@ -71,6 +72,69 @@ public class Player
         if( only_check ) return true;
         GOLD -= use;
         return true;
+    }
+
+
+    // 모드
+    // - 0 : 플레이어 인벤만 가져오기
+    // - 1 : 사무실 창고 인벤만 가져오기
+    // - 2 : 위 둘다 가져오기
+    static public List<ItemBase> GetItems( int mode , _ITEM_TYPE type = _ITEM_TYPE.None , SortFilterItem._FILTER filter = null , SortFilterItem._SORT sort = null )
+    {
+        List<ItemBase> lt = new();
+        if( mode == 0 || mode == 2 )
+        {
+            lt.AddRange(inventory.GetItems( type , filter ) );
+        }
+
+        if( mode == 1 || mode == 2 )
+        {
+            PlayerOffice_Inventory playerOffice_Inventory = (PlayerOffice_Inventory)office.Get( typeof( PlayerOffice_Inventory )) ;
+            if( playerOffice_Inventory != null )
+            {
+                lt.AddRange(playerOffice_Inventory.inventory.GetItems( type , filter ) );
+            }
+        }
+
+        if( sort != null )
+        {
+            lt.Sort( 
+                (a, b) =>
+                {
+                    return sort.Compare( a,b );
+                }
+            );              
+        }
+
+        return lt;
+    }
+
+    
+    static public void RemoveItem( int mode  , ItemBase item , int count = 1 )
+    {
+        if( mode == 2 )
+        {
+            // 플레이어 인벤 직접 지정이 아니라면 사무실 부서 인벤부터 시도
+            PlayerOffice_Inventory playerOffice_Inventory = (PlayerOffice_Inventory)office.Get( typeof( PlayerOffice_Inventory )) ;
+            bool succ = false;
+            if( playerOffice_Inventory != null )
+            {
+                succ = playerOffice_Inventory.inventory.RemoveItem( item , count );
+            }
+            if( succ ) return;
+            inventory.RemoveItem( item , count );
+        }else if( mode == 1 )
+        {
+            PlayerOffice_Inventory playerOffice_Inventory = (PlayerOffice_Inventory)office.Get( typeof( PlayerOffice_Inventory )) ;
+            if( playerOffice_Inventory != null )
+            {
+                playerOffice_Inventory.inventory.RemoveItem( item , count );
+            }
+        }
+        else
+        {
+            inventory.RemoveItem( item , count );
+        }
     }
 
 }

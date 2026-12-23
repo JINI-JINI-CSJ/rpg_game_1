@@ -5,49 +5,39 @@ public class GTF_Define
 {
     //=================================
     // 전역 공통
-
-
     // 난이도 총 단계
     public const int DIFFICULT_TOTAL = 5; 
-
     // 월드 규모 총 단계
     public const int WORLD_SIZE = 5;
-
     // 총 도시 티어 단계
     public const int CITY_TIER_TOTAL = 5;
-
     public const int BATTLE_LINE_NUM = 3;
     
 
-
     //=================================
     // 일반 
-
-
     // 월드 턴 시작
-
     // 월드 턴 종료
-
     // 마을 진입
-
     public const int CITY_TIER_CAPITAL = 0; // 수도
     public const int CITY_TIER_BIG = 1; // 대도시
     public const int CITY_TIER_MID = 2; // 중도시
     public const int CITY_TIER_SMALL = 3; // 소도시 
     public const int CITY_TIER_VILLAGE = 4; // 촌락
 
+    //=================================
+    // 아이템
+    // 추가 효과 태그
+    public const string EQ_ITEM_ADD_EFF_GOOD = "EQ_ITEM_ADD_EFF_GOOD";
+    public const string EQ_ITEM_ADD_EFF_BAD = "EQ_ITEM_ADD_EFF_BAD";
 
 
     //=================================
     // 던전
-
-
     // 던전 입장
     public const string DUNGEON_FIRST_ENTER = "DUNGEON_FIRST_ENTER";
-    
     // 던전 1칸 이동
     public const string DUNGEON_MOVE_ONE = "DUNGEON_MOVE_ONE";
-
 
     
     //=================================
@@ -86,4 +76,10 @@ public class GTF_Define
     
     // 전투 턴 종료
     public const string BATTLE_TURN_END = "BATTLE_TURN_END";
+
+    // 격파 아군
+    public const string BATTLE_KO_CHR_PLAYER = "BATTLE_KO_PLAYER_CHR";
+
+    // 격파 적군
+    public const string BATTLE_KO_CHR_ENEMY = "BATTLE_KO_CHR_ENEMY";
 }

@@ -28,6 +28,4 @@ public class CityPart_Whitehall : CityPartBase
     { 
         return null; 
     }
-
-    virtual public void OnMenuSelect( MENU_CMD menu ){}
 }

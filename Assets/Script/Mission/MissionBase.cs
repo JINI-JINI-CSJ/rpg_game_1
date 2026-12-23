@@ -23,60 +23,42 @@ public enum CONTE_STROY_TYPE
 /// 
 
 
-public enum MISSION_TYPE
+public enum _MISSION_STATE
 {
-    None = -1 ,
-    DefeatEnemyNormal ,
-    DefeatEnemyBoss ,
-    GetItem ,    
-    Delivery , 
-    Escort ,
-    DungeonObjCheckUp ,
-    DungeonConquer , 
-    GetRumor ,
-    Affection ,
-    ManyBattle ,
-    MAX , 
+    None = 0,           
+    Accept ,            // 수락
+    Complete_Work ,     // 수행 완료
+    Complete_Report ,   // 보고 완료
 }
 
 
 // 임무 기본 클래스
 // 단서완료도 포함
-public class MissionBase 
+public class MissionBase : GTF_ClassBase
 {
     // 기본 데이터
     public uint UID;
+    public uint par_UID;                // 상위 임무
+    public List<uint> child_UID = new();// 하위 임무
     public RewardInf rewardInf = new();
+
     public int LEVEL;    
+    public int reward_friendly_city;        // 완료시 도시 호감도
+    public int reward_friendly_cityPart;    // 완료시 도시 시설 호감도
 
-    //=======================
-    //연퀘 임무
-    // 연퀘일 경우 가장 처음 임무
-    public MissionBase first_mission;
-    public uint ID_first_mission;
+    //=============================================================================================
+    // 
+    public int need_friendly;  // 필요 호감도 ( 이 임무가 저장된  각 도시 시설 )
 
-    // 루트에는 거의 무조건 존재하게 하자.
-    // 연퀘나 다중퀘에는 루트에 한개가 기준이지만 특별한 경우 임무 객체마다 있을수 있다.
-    public CSV_StoryTemplate csv_StoryTemplate;
+    // ....
 
-    // 연퀘가 있을 경우 다음 퀘스트
-    // 다음 항목 하위 항목과 별개이다.
-    public MissionBase next_mission;
-    public uint ID_next_mission;
+    //=============================================================================================
+    // 상태
+    public _MISSION_STATE state_complete;
 
-
-    //=======================
-    //하위 임무
-    // 하위 임무가 있을때만.    
-    public int depth;
-    // 다중퀘 일경우 루트 노드
-    public MissionBase root_mission;    
-    public MissionBase par_mission;
-    // 충족해야할 미션 완료들 , 하위 미션들 , 단일 미션이면 없다.
-    public List<MissionBase> child_missions = new();
-
-
-
+    // 수락 위치
+    public City             accept_city;
+    public CityPartBase     accept_cityPart;    
 
 
     // 대표 단어들 
@@ -102,54 +84,6 @@ public class MissionBase
     }
 
     virtual public void OnEvent( string evt_name , string obj , SJ_DIC<string> _dic ){}
-
-    virtual public void OnComplete(){}
-
-    // 현재 임무의 완료 비율 
-    // 하위 미션이 없다면 현재 미션만 체크 0 또는 1 이다.
-    // 하위 미션이 있다면 본인 빼고 하위 미션만 체크한다.
-    public float CurCompletePer_Local()
-    {
-        if( child_missions.Count < 1 )
-        {
-            if( cur_state == 2 ) return 1;
-            return 0;
-        }
-        else
-        {
-            float child_total = 0;
-            foreach( var s in child_missions )
-            {
-                child_total += s.CurCompletePer_Local();
-            }
-            return child_total / (float)child_missions.Count;
-        }
-        return 0;
-    }
-
-    // 대표 임무의 총 완료 비율
-    // 무조건 first_mission 만 한다.
-    public float CurCompletePer_TotalALL()
-    {
-        // first_mission 
-
-        float total_per = 0;
-        MissionBase ms = first_mission;
-        int total_num = 1;
-        
-        while( true )
-        {
-            total_per += ms.CurCompletePer_Local();
-            if( ms.next_mission == null ) break;
-            ms = ms.next_mission;
-            total_num++;
-        }
-        return total_per / (float)total_num;
-    }
-
-    // 상태 : 0 미수주 , 1 수주 , 2 완료
-    public int cur_state;
-
     // 난이도 , 기타 등등 정보
     public int diff;
     Mng_X128SS rd;
@@ -165,62 +99,8 @@ public class MissionBase
         UID = id_make.Make_UID( typeof(MissionBase) );
         id_make.AddInstObj( this , UID );
         rd = _rd;
-        par_mission = _par_mission;
-        root_mission = _root_mission;
-        depth = _depth;
-        diff = _diff;
-        dic = _dic;
 
-        // 레벨 
-        // 루트 -> 최대 레벨
-        // 차일드 -> 최소 레벨
-        LEVEL = (int)Mathf.Lerp( LV_end , LV_start , (float)depth / (float)max_depth );
-
-        OnCreateMission();
-
-        int depth_child = _depth+1;
-        if( depth_child <= max_depth )
-        {
-            int child_count = rd.NextInt( 1 , child_num );
-            for( int i = 0 ; i < child_count ; i++ )
-            {
-                MISSION_TYPE type = bias_type.RandomMission();
-                MissionBase mission = InstMission( type );
-                mission.CreateMission( id_make , _rd , child_num , bias_type , LV_start , LV_end , _diff , max_depth, _depth , _par_mission , _root_mission  ,_dic );
-                child_missions.Add(mission);                
-            }
-        }
     }
-
-    static public MissionBase InstMission( MISSION_TYPE type )
-    {
-        switch( type )
-        {
-            case MISSION_TYPE.Affection:        return new Mission_Affection();            
-            case MISSION_TYPE.DefeatEnemyNormal:return new Mission_DefeatEnemyNormal();
-            case MISSION_TYPE.DefeatEnemyBoss:  return new Mission_DefeatEnemyBoss();       
-            case MISSION_TYPE.Delivery:         return new Mission_Delivery();      
-            case MISSION_TYPE.DungeonConquer:   return new Mission_DungeonConquer();
-            case MISSION_TYPE.DungeonObjCheckUp:return new Mission_DungeonObjCheckUp();
-            case MISSION_TYPE.Escort:           return new Mission_Escort();
-            case MISSION_TYPE.GetItem:          return new Mission_GetItem();
-            case MISSION_TYPE.GetRumor:         return new Mission_GetRumor();
-            case MISSION_TYPE.ManyBattle:       return new Mission_ManyBattle();
-        }
-        return new MissionBase();
-    }
-
-    // 한개만 만들기
-    static public MissionBase InstMissionCreateOne( SJ_ID_INT_Mng id_make , Mng_X128SS _rd , _BIAS_MISSION bias_type , int level , int diff )
-    {
-        MISSION_TYPE type = bias_type.RandomMission();
-        MissionBase mission = InstMission( type );
-        mission.LEVEL = level;
-        mission.diff = diff;
-        mission.rd = _rd;
-        return mission;
-    }       
-
 
     virtual public void OnCreateMission(){}
     virtual public void OnAfterLoad(){}
@@ -288,7 +168,7 @@ public class MissionBase
         return mission;
     }
 
-    virtual public void OnSave( BinaryWriter bw )
+    override public void OnSave( BinaryWriter bw )
     {
         // 아이디
         bw.Write( UID );
@@ -304,7 +184,7 @@ public class MissionBase
         // 하위 퀘
     }
 
-    virtual public void OnLoad( BinaryReader br )
+    override public void OnLoad( BinaryReader br )
     {
         UID = br.ReadUInt32();
         rewardInf.Load( br );

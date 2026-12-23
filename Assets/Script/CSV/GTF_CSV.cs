@@ -86,6 +86,24 @@ public class GTF_CSV : SJ_CSV_Mng
         csv_ItemPage_ALL.Add( csv_ItemPage_Collect );
     }
 
+    // 제곱 계산 기본
+    // val_start : 기본 값
+    // pow_f : 제곱의 앞 인자 , 보통 레벨이나 등급
+    // pow_p : 제곱의 윗 인자 , 실제 강도
+    static public float Pow( float val_start , float pow_f , float pow_p )
+    {
+        float r_pow = Mathf.Pow( pow_f , pow_p );
+        return val_start * r_pow;
+    }
+
+    // 레벨링 강함기준만 체크
+    // 0~1 값을 강함 비율로 계산.
+    static public float Calc_LEVEL_Pow( float ratio , float src_min )
+    {
+        float max = src_min * csv_Config.level_MAX_Value_per;
+        return Mathf.Lerp( src_min , max , ratio );
+    }
+
     // Mathf.Pow 계열 계산  , 제곱 인자 , 현재 값
     // 최소 레벨값
     static public int PowArgLevel( float pow , int start_val ,  int cur_val )
@@ -140,13 +158,7 @@ public class GTF_CSV : SJ_CSV_Mng
         return (int)(max_val * r_lv);
     }
 
-    // 레벨링 강함기준만 체크
-    // 0~1 값을 강함 비율로 계산.
-    static public float Calc_LEVEL_Pow( float ratio , float src_min )
-    {
-        float max = src_min * csv_Config.level_MAX_Value_per;
-        return Mathf.Lerp( src_min , max , ratio );
-    }
+
 
     // 레벨 대비 증가 비율
     // 자원

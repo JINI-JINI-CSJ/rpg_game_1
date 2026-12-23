@@ -76,6 +76,7 @@
         "INCOUNT",
         "JRPG",
         "sqlen",
+        "succ",
         "Tilemap",
         "Typer",
         "Xoshiro"

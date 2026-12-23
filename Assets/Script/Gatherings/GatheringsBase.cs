@@ -12,8 +12,7 @@ using UnityEngine;
 
 public class GatheringsBase : CityPartBase
 {
-    // 전용 생성 랜덤
-    public Mng_X128SS rd_self;
+
     // 행사 주기 : 대기 턴 , 지속 턴
     public int waitTurn = 10;
     public int keepUpTurn = 1;
@@ -49,17 +48,21 @@ public class GatheringsBase : CityPartBase
 
 
 
-    public void Make( uint random_seed , City _city  )
+    // public void Make( uint random_seed , City _city  )
+    // {
+    //     cur_keepTurn = 0;
+    //     rd_self = new Mng_X128SS( random_seed );
+    //     city = _city;
+    //     city.partGroup.AddCityPart( this );
+    //     Make_NotRegular_Turn();
+    //     OnMake();
+    // }
+
+    public override void Make(uint random_seed, City _city)
     {
+        base.Make(random_seed, _city);
         cur_keepTurn = 0;
-        rd_self = new Mng_X128SS( random_seed );
-        city = _city;
-
-        //city.cityParts.Add( this );
-        city.partGroup.AddCityPart( this );
-
         Make_NotRegular_Turn();
-
         OnMake();
     }
 

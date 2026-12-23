@@ -61,7 +61,6 @@ public class CSV_Config : SJ_CSV_BasePage
     // 실 사이즈
     public int size_world = 2000;
 
-
     // 총 도시개수의 비율로만 하기
     // 정해진 단계별로 총 개수
     // 그 후 도시등급개수 및 던전은 비율값으로만
@@ -77,13 +76,20 @@ public class CSV_Config : SJ_CSV_BasePage
     public List<float> dungeon_BaseType_ratio;
 
 
-
     // 특수 도시 비율
     public List<float> world_spc_city_per;
 
     // 유니크 객체 총 비율 (도시 갯수에 비례)
     // 1 보다 클 수도 있다. 
     public List<float> uniqueObj_per;
+
+    // 숨김 도시 최대 등급 
+    // 현재 기본 등급이 5까지 있고 , 그 위 숫자를 
+    public int cityHide_GradeMAX = 8;
+
+    // 특수 태그 도시 무작위 등급 범위
+    // 현재는 2 , 5 -> 2 ~ 4 로 나오게
+    public List<int> city_SpcTag_Grade = new();
 
     //=============================================================================================
     //---------------------------------------------------------------------------------------------
@@ -132,6 +138,24 @@ public class CSV_Config : SJ_CSV_BasePage
     // making_item_collect_per 에 연동
     // 현재 : 1 , 20 , 40 , 60
     public int making_recipe_matter_grade_score = 20;
+
+    // 재료 아이템 가격 기본
+    public int making_recipe_matter_price = 50;
+    public float making_recipe_matter_price_arg = 2f;
+
+
+    // 식당에서 레시피 음식 존재 확률
+    public float making_recipe_cook_have_per = 0.2f;
+
+    // 식당에서 레시피 보이는 가격 배율 , 투자가 이 가격 넘기면 메뉴에 보이기 시작한다.
+    // 재료 총가격 X n
+    public int making_recipe_cook_show_price_ratio = 50;
+
+    // 식당에서 레시피 음식 가격 배율
+    public int making_recipe_cook_buy_price_ratio = 10;
+
+    // 식닥에서 레시피 입수 가격 배율
+    public int making_recipe_cook_get_price_ratio = 300;
 
     //=============================================================================================
     //---------------------------------------------------------------------------------------------

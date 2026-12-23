@@ -28,7 +28,7 @@ public class Make_QuestRumor : MakeBase
         List<Mission_GetItem> lt = new();
         foreach( var s in G.mission_GetItems )
         {
-            if( s.cur_state != 2 ) lt.Add(s);
+            if( s.state_complete != _MISSION_STATE.Complete_Report ) lt.Add(s);
         }
         return lt;
     }

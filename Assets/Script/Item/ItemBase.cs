@@ -29,6 +29,7 @@ public class ItemBase
     // 추가 효과 스킬
     public SkillBaseGroup skillBaseGroup = new();
 
+    public int price;
 
     //=======================
     // 인게임
@@ -58,6 +59,23 @@ public class ItemBase
         inst_item.SetCSV(csv);
         return inst_item;
     }
+
+    virtual public _ITEM_TYPE OnGet_ITEM_TYPE()
+    {
+        if( csv != null ) return csv.item_type;
+        return _ITEM_TYPE.None;
+    }
+
+    public bool Use( string msg )
+    {
+        if( OnCheckUseAble() == false ) return false;
+        skillBaseGroup.Use(msg);
+        OnUse(msg);
+        return true;
+    }
+
+    virtual public bool OnCheckUseAble(){ return true; }
+    virtual public void OnUse(string msg){}
 
     public void SetCSV( CSV_Item _csv )
     {

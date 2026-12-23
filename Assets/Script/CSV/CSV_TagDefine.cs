@@ -26,10 +26,22 @@ public class CSV_TagDefinePage : SJ_CSV_BasePage
         return new CSV_TagDefine();
     }
 
-    public List<CSV_TagDefine> GetTagPart( string part )
+    public List<CSV_TagDefine> GetTagPart( string part , bool contain = false )
     {
         List<CSV_TagDefine> lt = new();
-        foreach( var s in dic_int.Values.Cast<CSV_TagDefine>() )if( s.tagPart == part ) lt.Add(s);
+        foreach( var s in dic_int.Values.Cast<CSV_TagDefine>() )
+        {
+            if( contain )
+            {
+                if( s.tagPart.Contains( part ) ) lt.Add(s);
+            }
+            else
+            {
+                if( s.tagPart == part ) lt.Add(s);
+            }
+            
+        }
+        
         return lt;
     }
 

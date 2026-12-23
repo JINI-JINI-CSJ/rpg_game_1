@@ -8,7 +8,7 @@ public class UIItem_Item : MonoBehaviour
     public Text text_Desc;
     public Text text_Count;
 
-    ItemBase itemBase;
+    public ItemBase itemBase;
     CSV_Item csv;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

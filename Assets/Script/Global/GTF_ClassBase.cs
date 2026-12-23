@@ -7,14 +7,17 @@ public class MENU_CMD
     public string title;
     public int ID;
 
+    public string tag;
+    public object obj;
+
     public MENU_CMD(){}
 
-    public MENU_CMD( int _menu_id  , string part , string word = "" , int lang_id = -1 , string str_add = "" )
+    public MENU_CMD( int _menu_id  , string part , string word = "" , int lang_id = -1 , string str_add = "" , string _tag = "" , object _obj = null )
     {
-        Set( _menu_id  , part , word , lang_id , str_add );
+        Set( _menu_id  , part , word , lang_id , str_add , _tag , _obj );
     }
 
-    public void Set(int _menu_id  , string part , string word = "" , int lang_id = -1 , string str_add = ""  )
+    public void Set(int _menu_id  , string part , string word = "" , int lang_id = -1 , string str_add = "" , string _tag = "" , object _obj = null  )
     {
         string str_menu = "";
         if( lang_id > -1 )
@@ -27,6 +30,16 @@ public class MENU_CMD
         }
         title = str_menu + str_add;
         ID = _menu_id;
+        tag = _tag;
+        obj = _obj;
+    }
+
+    public MENU_CMD( string _title , int _menu_id ,string _tag = "" , object _obj = null   )
+    {
+        title = _title;
+        ID = _menu_id;
+        tag = _tag;
+        obj = _obj;
     }
 }
 
@@ -49,8 +62,8 @@ public class GTF_ClassBase
     virtual public void OnSave( BinaryWriter bw ){}
     virtual public void OnLoad( BinaryReader br ){}
 
-    // 메뉴 보이기 , 나가기는 밖에서 한다.
-    //virtual public List<MENU_CMD> OnMenuView() { return null; }
+    virtual public void OnSaveRef( BinaryWriter bw ){}
+    virtual public void OnLoadRef( BinaryReader br ){}
 
     virtual public void OnMenuInit( List<MENU_CMD> cMDs ){}
 

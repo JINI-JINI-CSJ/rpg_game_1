@@ -38,17 +38,17 @@ public class PlayerInventory
     public void AddNew( ItemBase item )
     {
         // 장비라면 uid 를 새로 만든다.
-        if( item.csv.item_type == _ITEM_TYPE.Equip && item.UID < 1 )
+        if( item.OnGet_ITEM_TYPE() == _ITEM_TYPE.Equip && item.UID < 1 )
         {
             item.UID = MakingMain.Make_UID( typeof(ItemBase) );
         }
-        List<ItemBase> lt = FindHSItem( item.csv.item_type , item.csv.ID_int );
+        List<ItemBase> lt = FindHSItem( item.OnGet_ITEM_TYPE() , item.csv.ID_int );
         AddHSItem( item , lt );
     }
 
     public List<ItemBase> FindHSItem( ItemBase item )
     {
-        return FindHSItem( item.csv.item_type , item.csv.ID_int );
+        return FindHSItem( item.OnGet_ITEM_TYPE() , item.csv.ID_int );
     }
 
     public List<ItemBase> FindHSItem( _ITEM_TYPE type , int csv_id )
@@ -72,7 +72,7 @@ public class PlayerInventory
     static public void AddHSItem( ItemBase item , List<ItemBase> hs )
     {
         // 장비면 객체 추가
-        if(  item.csv.item_type == _ITEM_TYPE.Equip )
+        if(  item.OnGet_ITEM_TYPE() == _ITEM_TYPE.Equip )
         {
             hs.Add( item );
         }
@@ -94,20 +94,30 @@ public class PlayerInventory
     }
 
     // 아이템 객체는 현재 인벤에 등록된 객체
-    public void RemoveItem( ItemBase item , int count = 1 )
+    public bool RemoveItem( ItemBase item , int count = 1 )
     {
         // 장비 아이템이라면 객체를 아예 뺀다.
-        if(  item.csv.item_type == _ITEM_TYPE.Equip )
+        if(  item.OnGet_ITEM_TYPE() == _ITEM_TYPE.Equip )
         {
             List<ItemBase> lt = FindHSItem( item );
-            if( lt.Contains( item ) ) lt.Remove( item );
+            if( lt.Contains( item ) ) // 객체가 완전히 같아야 한다.
+            {
+                lt.Remove( item );
+                return true;
+            }
         }
         else
         {
             // 그 외에는 숫자만 내린다.
+
+            // 모자람
+            if( item.cur_count < count ) return false;
             item.cur_count -= count;
-            if( item.cur_count < 0 ) item.cur_count = 0;
+            return true;
         }
+
+        // 장비 이고 객체가 다르면 실패한다.
+        return false;
     }
 
     public List<ItemBase> GetItems( _ITEM_TYPE type = _ITEM_TYPE.None , SortFilterItem._FILTER filter = null )

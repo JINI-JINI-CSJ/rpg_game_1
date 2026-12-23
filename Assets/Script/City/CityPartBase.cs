@@ -72,6 +72,9 @@ public class Friendly_Reward
 /// </summary>
 public class CityPartBase : GTF_ClassBase
 {
+    // 전용 생성 랜덤
+    public Mng_X128SS rd_self;
+
     public City city;
 
     // 투자금
@@ -80,10 +83,24 @@ public class CityPartBase : GTF_ClassBase
     // 투자 보상 , 세금 등등 고정 csv 는 포함하지 않는다.
     public List<Friendly_Reward> friendly_Rewards = new();
 
+    virtual public void Make( uint random_seed , City _city  )
+    {
+        rd_self = new Mng_X128SS( random_seed );
+        city = _city;
+        city.partGroup.AddCityPart( this );
+        OnMake();
+    }
+
     public void Invest( int gold )
     {
+        int pre_invest = investmentAmount;
         investmentAmount += gold;
+        OnInvest( pre_invest , gold );
     }
+
+    // 인자1 : 이전 총 투자금
+    // 인자2 : 현재 투자금
+    virtual public void OnInvest( int pre_invest , int cur_gold ){}
 
     // 현재 투자금 레벨
     public int GetCurInvestLevel()
@@ -98,7 +115,7 @@ public class CityPartBase : GTF_ClassBase
     // 최초 만들기
     virtual public void OnMake(){}
 
-    // 턴 진행 , 가능하면 간단한 로직만 하자. 
+    // 턴 진행 , 가능하면 간단한 로직만 하자. 또는 OnEnterCurPart 에서 하는게 좋다.
     virtual public void OnTurnWork(){}
 
     // 도시 입장

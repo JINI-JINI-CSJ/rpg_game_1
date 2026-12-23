@@ -35,36 +35,43 @@ public class _BIAS_MISSION : _BIAS_COMMON
         // csv장편 임무일경우
         if( csv != null )
         {
-            AddObj( MISSION_TYPE.DefeatEnemyNormal , csv.per_DefeatEnemyNormal );
-            AddObj( MISSION_TYPE.DefeatEnemyBoss , csv.per_DefeatEnemyBoss );
-            AddObj( MISSION_TYPE.GetItem , csv.per_GetItem );
-            AddObj( MISSION_TYPE.Delivery , csv.per_Delivery );
-            AddObj( MISSION_TYPE.Escort , csv.per_Escort );
-            AddObj( MISSION_TYPE.DungeonObjCheckUp , csv.per_DungeonObjCheckUp );
-            AddObj( MISSION_TYPE.DungeonConquer , csv.per_DungeonConquer );
-            AddObj( MISSION_TYPE.GetRumor , csv.per_GetRumor );
-            AddObj( MISSION_TYPE.Affection , csv.per_Affection );
-            AddObj( MISSION_TYPE.ManyBattle , csv.per_ManyBattle );
+            // AddObj( MISSION_TYPE.DefeatEnemyNormal , csv.per_DefeatEnemyNormal );
+            // AddObj( MISSION_TYPE.DefeatEnemyBoss , csv.per_DefeatEnemyBoss );
+            // AddObj( MISSION_TYPE.GetItem , csv.per_GetItem );
+            // AddObj( MISSION_TYPE.Delivery , csv.per_Delivery );
+            // AddObj( MISSION_TYPE.Escort , csv.per_Escort );
+            // AddObj( MISSION_TYPE.DungeonObjCheckUp , csv.per_DungeonObjCheckUp );
+            // AddObj( MISSION_TYPE.DungeonConquer , csv.per_DungeonConquer );
+            // AddObj( MISSION_TYPE.GetRumor , csv.per_GetRumor );
+            // AddObj( MISSION_TYPE.Affection , csv.per_Affection );
+            // AddObj( MISSION_TYPE.ManyBattle , csv.per_ManyBattle );
         }
         else
         {
             // 완전 무작위
-            AddObj( MISSION_TYPE.DefeatEnemyNormal );
-            AddObj( MISSION_TYPE.DefeatEnemyBoss );
-            AddObj( MISSION_TYPE.GetItem  );
-            AddObj( MISSION_TYPE.Delivery  );
-            AddObj( MISSION_TYPE.Escort  );
-            AddObj( MISSION_TYPE.DungeonObjCheckUp );
-            AddObj( MISSION_TYPE.DungeonConquer );
-            AddObj( MISSION_TYPE.GetRumor  );
-            AddObj( MISSION_TYPE.Affection  );
-            AddObj( MISSION_TYPE.ManyBattle );
+            // AddObj( MISSION_TYPE.DefeatEnemyNormal );
+            // AddObj( MISSION_TYPE.DefeatEnemyBoss );
+            // AddObj( MISSION_TYPE.GetItem  );
+            // AddObj( MISSION_TYPE.Delivery  );
+            // AddObj( MISSION_TYPE.Escort  );
+            // AddObj( MISSION_TYPE.DungeonObjCheckUp );
+            // AddObj( MISSION_TYPE.DungeonConquer );
+            // AddObj( MISSION_TYPE.GetRumor  );
+            // AddObj( MISSION_TYPE.Affection  );
+            // AddObj( MISSION_TYPE.ManyBattle );
         }
     }
 
-    public MISSION_TYPE RandomMission()
+    // public MISSION_TYPE RandomMission()
+    // {
+    //     return (MISSION_TYPE)Random();
+    // }
+
+
+    public MissionBase RandomMission()
     {
-        return (MISSION_TYPE)Random();
+        System.Type type = (System.Type)Random();
+        return SJ_CSharpUtil.NewClass_Type( type ) as MissionBase;
     }
 
     public override void OnSave(BinaryWriter bw)
@@ -79,11 +86,11 @@ public class Making_ConteStroy
 {
     public _BIAS_MISSION    bias_mission;
 
-    static public MissionBase MakeConteStroy( SJ_ID_INT_Mng id_make , Mng_X128SS _rd ,  int depth_max , int child_num , _BIAS_MISSION _bias_mission , int start_level , int max_level , 
-                                                int diff , MISSION_TYPE root_mission_type = MISSION_TYPE.DefeatEnemyBoss )
-    {
-        MissionBase mission_root = MissionBase.InstMission( root_mission_type );
-        mission_root.CreateMission( id_make , _rd , child_num , _bias_mission , start_level , max_level , diff , depth_max , 0 , null , null , null );
-        return mission_root;
-    }
+    // static public MissionBase MakeConteStroy( SJ_ID_INT_Mng id_make , Mng_X128SS _rd ,  int depth_max , int child_num , _BIAS_MISSION _bias_mission , int start_level , int max_level , 
+    //                                             int diff , MISSION_TYPE root_mission_type = MISSION_TYPE.DefeatEnemyBoss )
+    // {
+    //     MissionBase mission_root = MissionBase.InstMission( root_mission_type );
+    //     mission_root.CreateMission( id_make , _rd , child_num , _bias_mission , start_level , max_level , diff , depth_max , 0 , null , null , null );
+    //     return mission_root;
+    // }
 }

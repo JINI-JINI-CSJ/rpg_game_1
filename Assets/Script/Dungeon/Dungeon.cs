@@ -164,6 +164,8 @@ public class DropItemInfo
 /// </summary>
 public class ENEMY_INFO
 {
+    public uint                 UID;
+
     public EnemyRarityGrade     rarityGrade;    // 
     public int                  line_front_back;  
     public int                  level;

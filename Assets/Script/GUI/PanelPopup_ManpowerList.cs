@@ -33,7 +33,7 @@ public class PanelPopup_ManpowerList : MonoBehaviour
 
         // 가격
         // 기본 가격에 도시등급 제곱 , 임시
-        price_update =  (int)(1000.0f * Mathf.Pow( 2 , Player.city_cur.CityGrade() ));
+        price_update =  (int)(1000.0f * Mathf.Pow( 2 , Player.city_cur.CityTierToGrade() ));
         SJ_UnityUI_Util.TextString( text_priceUpdate , price_update.ToString() + "G" );
     }
 
@@ -80,6 +80,17 @@ public class PanelPopup_ManpowerList : MonoBehaviour
     // 태그 "MANPOWER_UPDATE" 가 있는 아이템 들만..
     public void OnBT_UpdateITEM()
     {
-        
+        // 숏폼 아이템 목록
+        PanelPopup_ItemList.OpenItemList( "PanelPopup_ItemList_Short" , this , "OnSelItem" , 2 , _ITEM_TYPE.Consume ,
+        new SortFilterItem._FILTER( _ITEM_TYPE.None , _EQUIP_CHR_PART.None , "" , "" , "MANPOWER_UPDATE" , 0,0,0 ) );
+    }
+
+    public void OnSelItem( ItemBase item )
+    {
+        Player.RemoveItem( 2 , item );
+
+        ((CityPart_ManpowerPlacementAgency)Player.city_cur.partGroup.GetCityPart( typeof( CityPart_ManpowerPlacementAgency )) ).UpdateChars();
+        sJ_UIListItem.Listing( chars );
+        GTF_UI.UpdateUI_Main();
     }
 }

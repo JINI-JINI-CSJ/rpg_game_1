@@ -37,17 +37,17 @@ public class SortFilterItem
                 return a.GetName().CompareTo( b.GetName() ) * name;
             }
 
-            if( grade != 0 )
+            if( grade != 0 && a.csv != null && b.csv != null )
             {
                 return a.csv.grade.CompareTo( b.csv.grade ) * grade;
             }
 
             if( item_type != 0 )
             {
-                return a.csv.item_type.CompareTo( b.csv.item_type ) * item_type;
+                return a.OnGet_ITEM_TYPE().CompareTo( b.OnGet_ITEM_TYPE() ) * item_type;
             }
 
-            if( eq_part != 0 )
+            if( eq_part != 0 && a.csv != null && b.csv != null  )
             {
                 return a.csv.eq_part.CompareTo( b.csv.eq_part ) * eq_part;
             }
@@ -86,33 +86,34 @@ public class SortFilterItem
 
         public bool Check( ItemBase item )
         {
-            if( item_type != _ITEM_TYPE.None && item.csv.item_type == item_type )  return true;
-            if( eq_part != _EQUIP_CHR_PART.None && item.csv.eq_part == eq_part )  return true;
+            if( item_type != _ITEM_TYPE.None && item.OnGet_ITEM_TYPE() == item_type )  return true;
+            if( eq_part != _EQUIP_CHR_PART.None && item.csv != null && item.csv.eq_part == eq_part )  return true;
 
             if( string.IsNullOrEmpty( name_eq ) == false )
             {
-                if( item.csv.GetName() == name_eq ) return true;
+                if( item.GetName() == name_eq ) return true;
             }
             if( string.IsNullOrEmpty( name_tag ) == false )
             {
-                if( item.csv.GetName().Contains( name_tag ) ) return true;
+                if( item.GetName().Contains( name_tag ) ) return true;
             }
-            if( string.IsNullOrEmpty( eff_tag ) == false )
+
+            if( string.IsNullOrEmpty( eff_tag ) == false && item.csv != null )
             {
                 if( item.csv.tag.Contains( eff_tag ) ) return true;
             }
 
-            if( useLobby > 0 )
+            if( useLobby > 0 && item.csv != null )
             {
                 if( item.csv.useLobby == useLobby ) return true;
             }
 
-            if( useDungeon > 0 )
+            if( useDungeon > 0 && item.csv != null )
             {
                 if( item.csv.useDungeon == useDungeon ) return true;
             }
 
-            if( useBattle > 0 )
+            if( useBattle > 0 && item.csv != null )
             {
                 if( item.csv.useBattle == useBattle ) return true;
             }

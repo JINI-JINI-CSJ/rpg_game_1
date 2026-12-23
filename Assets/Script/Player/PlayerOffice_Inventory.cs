@@ -1,16 +1,6 @@
 using UnityEngine;
 
-public class PlayerOffice_Inventory : MonoBehaviour
+public class PlayerOffice_Inventory : PlayerOfficeBase
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public PlayerInventory inventory = new();
 }

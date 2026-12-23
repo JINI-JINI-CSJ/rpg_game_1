@@ -1,16 +1,6 @@
 using UnityEngine;
 
-public class Mission_DefeatEnemyBoss : MissionBase
+public class Mission_DefeatEnemyBoss : Mission_DefeatEnemyNormal
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    
 }

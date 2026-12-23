@@ -280,4 +280,9 @@ public class Make_WorldMap : MakeBase
         spotData.Name = br.ReadString();
         return spotData;
     }
+
+    static public List<City> CityALL()
+    {
+        return new List<City>( G.dic_world_idx_city.Values );
+    }
 }
